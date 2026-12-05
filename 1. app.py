@@ -1,7 +1,7 @@
 
 import streamlit as st
 from PIL import Image
-from ai_engine import detect_objects, analyze_room
+from ai_engine import detect_objects, analyze_room, predict_room_condition
 
 st.set_page_config(
     page_title="SmartRoom AI",
@@ -136,6 +136,8 @@ elif st.session_state.page == "analysis":
                 objects, annotated_image, detected_items = (
                     detect_objects(image)
                 )
+               
+                condition, condition_confidence = predict_room_condition(image)
 
                 organization_tips, decoration_tips = (
                     analyze_room(objects, room_type)
@@ -161,6 +163,36 @@ elif st.session_state.page == "analysis":
                         )
                 else:
                     st.info("No supported objects detected.")
+
+                st.subheader("🧹 Room Condition Analysis")
+
+if condition == "Messy":
+    st.warning(
+        f"Room Condition: Messy "
+        f"({condition_confidence}% model score)"
+    )
+    st.write("✨ Your room needs some organization.")
+    st.write("✨ Arrange scattered items in their proper places.")
+    st.write("✨ Keep the floor and walking areas clear.")
+    st.write("✨ Organize furniture and storage spaces.")
+
+elif condition == "Clean":
+    st.success(
+        f"Room Condition: Clean "
+        f"({condition_confidence}% model score)"
+    )
+    st.write("✨ Your room appears organized.")
+    st.write("✨ Try adding decorative plants.")
+    st.write("✨ Use matching colours for a coordinated look.")
+    st.write("✨ Improve the atmosphere with suitable lighting.")
+
+else:
+    st.info(
+        "AI could not determine the room condition confidently. "
+        "Try another picture with better lighting."
+    )
+
+st.divider()
 
                 st.subheader("📋 Room Analysis Report")
 
@@ -189,10 +221,10 @@ elif st.session_state.page == "analysis":
                     st.write("✨ " + tip)
 
                 st.caption(
-                    "Suggestions are based on supported detected "
-                    "objects. This version does not yet reliably "
-                    "classify a room as clean or messy."
-                )
+    "AI results are preliminary and may vary depending "
+    "on image quality, lighting, camera angle and training data."
+)
+                
 
             except Exception as error:
                 st.error("Analysis could not be completed.")
