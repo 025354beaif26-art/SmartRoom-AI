@@ -322,7 +322,7 @@ elif st.session_state.page == "analysis":
 
                 # PREPARE IMAGE
                 resized_image = image.copy().convert("RGB")
-                resized_image.thumbnail((512, 512))
+                resized_image.thumbnail((500, 500))
 
                 image_buffer = io.BytesIO()
 
