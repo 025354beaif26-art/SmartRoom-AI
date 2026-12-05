@@ -4,6 +4,7 @@ import numpy as np
 import os
 import tensorflow as tf
 
+# YOLO Object Detection Model
 model = YOLO("yolov8n.pt")
 
 
@@ -38,12 +39,12 @@ def detect_objects(image):
     )
 
 
+# Room Analysis and Suggestions
 def analyze_room(objects, room_type):
 
     organization_tips = []
     decoration_tips = []
 
-    # Organization suggestions
     if "book" in objects:
         organization_tips.append(
             "Arrange books neatly on a bookshelf."
@@ -69,7 +70,11 @@ def analyze_room(objects, room_type):
             "Keep cups in their designated storage space."
         )
 
-    # Decoration suggestions
+    if "couch" in objects:
+        organization_tips.append(
+            "Arrange cushions neatly on the couch."
+        )
+
     decoration_tips.append(
         f"Choose a colour theme suitable for your {room_type}."
     )
@@ -82,21 +87,31 @@ def analyze_room(objects, room_type):
         "Arrange furniture to maintain comfortable walking space."
     )
 
-    return organization_tips, decoration_tips
-    # Clean and Messy Room Detection
+    decoration_tips.append(
+        "Add suitable decorative items to improve the room's appearance."
+    )
 
+    return organization_tips, decoration_tips
+
+
+# Clean and Messy Room Detection
 condition_model = None
+
 
 def predict_room_condition(image):
 
     global condition_model
 
     if condition_model is None:
+
         model_path = os.path.join(
             os.path.dirname(__file__),
             "room_condition_model.keras"
         )
-        condition_model = tf.keras.models.load_model(model_path)
+
+        condition_model = tf.keras.models.load_model(
+            model_path
+        )
 
     image = image.convert("RGB")
     image = image.resize((224, 224))
@@ -109,18 +124,25 @@ def predict_room_condition(image):
 
     image_array = np.expand_dims(image_array, axis=0)
 
-    prediction = condition_model.predict(
-        image_array,
-        verbose=0
-    )[0][0]
+    prediction = float(
+        condition_model.predict(
+            image_array,
+            verbose=0
+        )[0][0]
+    )
 
-    confidence = float(prediction if prediction >= 0.5 else 1 - prediction)
+    if not np.isfinite(prediction):
+        return "Uncertain", 0.0
 
-    if confidence < 0.60:
+    prediction = max(0.0, min(1.0, prediction))
+
+    if prediction >= 0.60:
+        return "Messy", round(prediction * 100, 1)
+
+    elif prediction <= 0.40:
+        return "Clean", round((1 - prediction) * 100, 1)
+
+    else:
+        confidence = max(prediction, 1 - prediction)
         return "Uncertain", round(confidence * 100, 1)
-
-    if prediction >= 0.5:
-        return "Messy", round(confidence * 100, 1)
-
-    return "Clean", round(confidence * 100, 1)
 
