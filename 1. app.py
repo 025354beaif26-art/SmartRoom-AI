@@ -1,7 +1,11 @@
 
 import streamlit as st
 from PIL import Image
-from ai_engine import detect_objects, analyze_room, predict_room_condition
+from ai_engine import (
+    detect_objects,
+    analyze_room,
+    predict_room_condition
+)
 
 st.set_page_config(
     page_title="SmartRoom AI",
@@ -100,12 +104,16 @@ elif st.session_state.page == "upload":
 
         if camera_image:
             images_to_analyze.append(
-                ("Camera Picture",
-                 Image.open(camera_image).convert("RGB"))
+                (
+                    "Camera Picture",
+                    Image.open(camera_image).convert("RGB")
+                )
             )
 
         if not images_to_analyze:
-            st.warning("Please upload or capture a room picture.")
+            st.warning(
+                "Please upload or capture a room picture."
+            )
 
         else:
             st.session_state.images_to_analyze = images_to_analyze
@@ -133,16 +141,23 @@ elif st.session_state.page == "analysis":
         with st.spinner("AI is analyzing your room..."):
 
             try:
+
+                # AI OBJECT DETECTION
                 objects, annotated_image, detected_items = (
                     detect_objects(image)
                 )
-               
-                condition, condition_confidence = predict_room_condition(image)
 
+                # CLEAN AND MESSY DETECTION
+                condition, condition_confidence = (
+                    predict_room_condition(image)
+                )
+
+                # ROOM SUGGESTIONS
                 organization_tips, decoration_tips = (
                     analyze_room(objects, room_type)
                 )
 
+                # DISPLAY DETECTED IMAGE
                 st.subheader("🔍 AI Object Detection")
 
                 display_image = annotated_image[:, :, ::-1]
@@ -153,6 +168,7 @@ elif st.session_state.page == "analysis":
                     width=600
                 )
 
+                # DETECTED OBJECTS
                 st.subheader("📦 Detected Objects")
 
                 if detected_items:
@@ -164,36 +180,60 @@ elif st.session_state.page == "analysis":
                 else:
                     st.info("No supported objects detected.")
 
+                # ROOM CONDITION ANALYSIS
                 st.subheader("🧹 Room Condition Analysis")
 
-if condition == "Messy":
-    st.warning(
-        f"Room Condition: Messy "
-        f"({condition_confidence}% model score)"
-    )
-    st.write("✨ Your room needs some organization.")
-    st.write("✨ Arrange scattered items in their proper places.")
-    st.write("✨ Keep the floor and walking areas clear.")
-    st.write("✨ Organize furniture and storage spaces.")
+                if condition == "Messy":
 
-elif condition == "Clean":
-    st.success(
-        f"Room Condition: Clean "
-        f"({condition_confidence}% model score)"
-    )
-    st.write("✨ Your room appears organized.")
-    st.write("✨ Try adding decorative plants.")
-    st.write("✨ Use matching colours for a coordinated look.")
-    st.write("✨ Improve the atmosphere with suitable lighting.")
+                    st.warning(
+                        f"Room Condition: Messy "
+                        f"({condition_confidence}% model score)"
+                    )
 
-else:
-    st.info(
-        "AI could not determine the room condition confidently. "
-        "Try another picture with better lighting."
-    )
+                    st.write(
+                        "✨ Your room needs some organization."
+                    )
+                    st.write(
+                        "✨ Arrange scattered items in their proper places."
+                    )
+                    st.write(
+                        "✨ Keep the floor and walking areas clear."
+                    )
+                    st.write(
+                        "✨ Organize furniture and storage spaces."
+                    )
 
-st.divider()
+                elif condition == "Clean":
 
+                    st.success(
+                        f"Room Condition: Clean "
+                        f"({condition_confidence}% model score)"
+                    )
+
+                    st.write(
+                        "✨ Your room appears organized."
+                    )
+                    st.write(
+                        "✨ Try adding decorative plants."
+                    )
+                    st.write(
+                        "✨ Use matching colours for a coordinated look."
+                    )
+                    st.write(
+                        "✨ Improve the atmosphere with suitable lighting."
+                    )
+
+                else:
+
+                    st.info(
+                        "AI could not determine the room condition "
+                        "confidently. Try another picture with "
+                        "better lighting."
+                    )
+
+                st.divider()
+
+                # ROOM ANALYSIS REPORT
                 st.subheader("📋 Room Analysis Report")
 
                 st.write(
@@ -202,12 +242,16 @@ st.divider()
 
                 st.divider()
 
+                # ORGANIZATION SUGGESTIONS
                 st.subheader("🧺 Room Organization Suggestions")
 
                 if organization_tips:
+
                     for tip in organization_tips:
                         st.write("✨ " + tip)
+
                 else:
+
                     st.info(
                         "No specific organization suggestions "
                         "could be generated from the detected objects."
@@ -215,18 +259,19 @@ st.divider()
 
                 st.divider()
 
+                # DECORATION SUGGESTIONS
                 st.subheader("🎨 Decoration Suggestions")
 
                 for tip in decoration_tips:
                     st.write("✨ " + tip)
 
                 st.caption(
-    "AI results are preliminary and may vary depending "
-    "on image quality, lighting, camera angle and training data."
-)
-                
+                    "AI results are preliminary and may vary depending "
+                    "on image quality, lighting, camera angle and training data."
+                )
 
             except Exception as error:
+
                 st.error("Analysis could not be completed.")
                 st.write(str(error))
 
@@ -235,7 +280,3 @@ st.divider()
     if st.button("⬅️ Upload More Pictures"):
         st.session_state.page = "upload"
         st.rerun()
-
-
-
-    
