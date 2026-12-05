@@ -12,6 +12,7 @@ st.set_page_config(
 if "page" not in st.session_state:
     st.session_state.page = "home"
 
+
 # HOME PAGE
 if st.session_state.page == "home":
 
@@ -53,10 +54,12 @@ elif st.session_state.page == "select":
         room = st.text_input("Enter your space type")
 
     if st.button("Continue ➡️"):
-        if room:
+        if room.strip():
             st.session_state.selected_room = room
             st.session_state.page = "upload"
             st.rerun()
+        else:
+            st.warning("Please enter your space type.")
 
 
 # IMAGE UPLOAD PAGE
@@ -89,7 +92,6 @@ elif st.session_state.page == "upload":
     if camera_image:
         st.image(camera_image, width=300)
 
-    # AI ANALYSIS
     if st.button("🤖 Analyze My Room"):
 
         images_to_analyze = []
@@ -101,15 +103,16 @@ elif st.session_state.page == "upload":
 
         if camera_image:
             images_to_analyze.append(
-                ("Camera Picture", Image.open(camera_image).convert("RGB"))
+                ("Camera Picture",
+                 Image.open(camera_image).convert("RGB"))
             )
 
         if not images_to_analyze:
             st.warning("Please upload or capture a room picture.")
 
         else:
-            st.session_state.page = "analysis"
             st.session_state.images_to_analyze = images_to_analyze
+            st.session_state.page = "analysis"
             st.rerun()
 
     if st.button("⬅️ Back to Room Selection"):
@@ -122,22 +125,36 @@ elif st.session_state.page == "analysis":
 
     st.title("🤖 SmartRoom AI Analysis")
 
-    st.write(
-        "Room Type: " + st.session_state.selected_room
-    )
+    room_type = st.session_state.selected_room
+
+    st.write(f"Room Type: {room_type}")
 
     for image_name, image in st.session_state.images_to_analyze:
 
         st.subheader("📷 " + image_name)
-        st.image(image, width=400)
 
         with st.spinner("AI is analyzing your room..."):
 
             try:
-                objects = detect_objects(image)
-                suggestions = generate_suggestions(objects)
+                objects, annotated_image = detect_objects(image)
 
-                st.subheader("🔍 Detected Objects")
+                suggestions = generate_suggestions(
+                    objects,
+                    room_type
+                )
+
+                st.subheader("🔍 AI Object Detection")
+
+                # Convert BGR image to RGB for display
+                display_image = annotated_image[:, :, ::-1]
+
+                st.image(
+                    display_image,
+                    caption="Detected Objects with AI Boxes",
+                    width=600
+                )
+
+                st.subheader("📦 Detected Objects")
 
                 if objects:
                     st.write(", ".join(objects))
