@@ -18,25 +18,17 @@ def detect_objects(image):
         for box in result.boxes:
             class_id = int(box.cls[0])
             object_name = model.names[class_id]
-
             detected_objects.append(object_name)
 
-    # Create image with detection boxes
     annotated_image = results[0].plot()
 
-    return (
-        sorted(set(detected_objects)),
-        annotated_image
-    )
+    return sorted(set(detected_objects)), annotated_image
 
 
 def generate_suggestions(objects, room_type):
 
     suggestions = []
 
-    messy_objects = []
-
-    # Furniture suggestions
     if "bed" in objects:
         suggestions.append(
             "Arrange the bed neatly and use matching bedsheets."
@@ -67,13 +59,17 @@ def generate_suggestions(objects, room_type):
             "Arrange books neatly on a suitable shelf."
         )
 
-    # General decoration suggestions
+    if not suggestions:
+        suggestions.append(
+            f"Consider suitable furniture for your {room_type}."
+        )
+
     suggestions.append(
         f"Choose colours and decorations suitable for your {room_type}."
     )
 
     suggestions.append(
-        "Use suitable lighting to make the room more welcoming."
+        "Use suitable lighting to make the room welcoming."
     )
 
     suggestions.append(
