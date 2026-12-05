@@ -2,78 +2,83 @@
 from ultralytics import YOLO
 import numpy as np
 
-# Load AI model
 model = YOLO("yolov8n.pt")
 
 
 def detect_objects(image):
 
     image_array = np.array(image)
-
     results = model(image_array)
 
     detected_objects = []
+    detected_items = []
 
     for result in results:
         for box in result.boxes:
+
             class_id = int(box.cls[0])
             object_name = model.names[class_id]
+            confidence = float(box.conf[0])
+
             detected_objects.append(object_name)
+
+            detected_items.append({
+                "name": object_name,
+                "confidence": round(confidence * 100, 1)
+            })
 
     annotated_image = results[0].plot()
 
-    return sorted(set(detected_objects)), annotated_image
+    return (
+        sorted(set(detected_objects)),
+        annotated_image,
+        detected_items
+    )
 
 
-def generate_suggestions(objects, room_type):
+def analyze_room(objects, room_type):
 
-    suggestions = []
+    organization_tips = []
+    decoration_tips = []
 
-    if "bed" in objects:
-        suggestions.append(
-            "Arrange the bed neatly and use matching bedsheets."
+    # Organization suggestions
+    if "book" in objects:
+        organization_tips.append(
+            "Arrange books neatly on a bookshelf."
         )
 
     if "chair" in objects:
-        suggestions.append(
-            "Place chairs neatly and keep walking areas clear."
+        organization_tips.append(
+            "Keep chairs properly arranged and walking areas clear."
         )
 
-    if "dining table" in objects:
-        suggestions.append(
-            "Keep the table organized and avoid unnecessary clutter."
+    if "bed" in objects:
+        organization_tips.append(
+            "Arrange pillows and bedsheets neatly."
         )
 
-    if "couch" in objects:
-        suggestions.append(
-            "Arrange the sofa to create a comfortable seating area."
+    if "bottle" in objects:
+        organization_tips.append(
+            "Keep bottles together in a suitable storage area."
         )
 
-    if "tv" in objects:
-        suggestions.append(
-            "Position the television for comfortable viewing."
+    if "cup" in objects:
+        organization_tips.append(
+            "Keep cups in their designated storage space."
         )
 
-    if "book" in objects:
-        suggestions.append(
-            "Arrange books neatly on a suitable shelf."
-        )
-
-    if not suggestions:
-        suggestions.append(
-            f"Consider suitable furniture for your {room_type}."
-        )
-
-    suggestions.append(
-        f"Choose colours and decorations suitable for your {room_type}."
+    # Decoration suggestions
+    decoration_tips.append(
+        f"Choose a colour theme suitable for your {room_type}."
     )
 
-    suggestions.append(
-        "Use suitable lighting to make the room welcoming."
+    decoration_tips.append(
+        "Use suitable lighting to create a welcoming atmosphere."
     )
 
-    suggestions.append(
-        "Keep enough open space for comfortable movement."
+    decoration_tips.append(
+        "Arrange furniture to maintain comfortable walking space."
     )
 
-    return suggestions
+    return organization_tips, decoration_tips
+
