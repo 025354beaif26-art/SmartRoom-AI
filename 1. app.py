@@ -1,5 +1,9 @@
 
 import streamlit as st
+import requests
+import io
+import base64
+
 from PIL import Image
 from ai_engine import (
     detect_objects,
@@ -7,6 +11,7 @@ from ai_engine import (
     predict_room_condition
 )
 
+# PAGE SETTINGS
 st.set_page_config(
     page_title="SmartRoom AI",
     page_icon="🏠",
@@ -58,6 +63,7 @@ elif st.session_state.page == "select":
         room = st.text_input("Enter your space type")
 
     if st.button("Continue ➡️"):
+
         if room.strip():
             st.session_state.selected_room = room
             st.session_state.page = "upload"
@@ -99,7 +105,10 @@ elif st.session_state.page == "upload":
 
         for img in uploaded_images or []:
             images_to_analyze.append(
-                (img.name, Image.open(img).convert("RGB"))
+                (
+                    img.name,
+                    Image.open(img).convert("RGB")
+                )
             )
 
         if camera_image:
@@ -134,7 +143,32 @@ elif st.session_state.page == "analysis":
 
     st.write(f"Room Type: {room_type}")
 
-    for image_name, image in st.session_state.images_to_analyze:
+    # REDESIGN STYLE SELECTION
+    st.divider()
+    st.header("🎨 AI Room Redesign")
+
+    design_style = st.selectbox(
+        "Choose your interior design style",
+        [
+            "Modern",
+            "Luxury",
+            "Minimalist",
+            "Simple",
+            "Classic",
+            "Scandinavian"
+        ]
+    )
+
+    st.caption(
+        "Select a style and generate an AI redesign "
+        "of your uploaded room."
+    )
+
+    for index, (image_name, image) in enumerate(
+        st.session_state.images_to_analyze
+    ):
+
+        st.divider()
 
         st.subheader("📷 " + image_name)
 
@@ -142,12 +176,12 @@ elif st.session_state.page == "analysis":
 
             try:
 
-                # AI OBJECT DETECTION
+                # OBJECT DETECTION
                 objects, annotated_image, detected_items = (
                     detect_objects(image)
                 )
 
-                # CLEAN AND MESSY DETECTION
+                # ROOM CONDITION
                 condition, condition_confidence = (
                     predict_room_condition(image)
                 )
@@ -157,7 +191,7 @@ elif st.session_state.page == "analysis":
                     analyze_room(objects, room_type)
                 )
 
-                # DISPLAY DETECTED IMAGE
+                # DISPLAY DETECTION IMAGE
                 st.subheader("🔍 AI Object Detection")
 
                 display_image = annotated_image[:, :, ::-1]
@@ -172,15 +206,17 @@ elif st.session_state.page == "analysis":
                 st.subheader("📦 Detected Objects")
 
                 if detected_items:
+
                     for item in detected_items:
                         st.write(
                             f"• {item['name'].title()} "
                             f"— {item['confidence']}% confidence"
                         )
+
                 else:
                     st.info("No supported objects detected.")
 
-                # ROOM CONDITION ANALYSIS
+                # ROOM CONDITION
                 st.subheader("🧹 Room Condition Analysis")
 
                 if condition == "Messy":
@@ -231,16 +267,12 @@ elif st.session_state.page == "analysis":
                         "better lighting."
                     )
 
-                st.divider()
-
-                # ROOM ANALYSIS REPORT
+                # ROOM REPORT
                 st.subheader("📋 Room Analysis Report")
 
                 st.write(
                     f"AI detected {len(objects)} different object types."
                 )
-
-                st.divider()
 
                 # ORGANIZATION SUGGESTIONS
                 st.subheader("🧺 Room Organization Suggestions")
@@ -254,10 +286,8 @@ elif st.session_state.page == "analysis":
 
                     st.info(
                         "No specific organization suggestions "
-                        "could be generated from the detected objects."
+                        "could be generated."
                     )
-
-                st.divider()
 
                 # DECORATION SUGGESTIONS
                 st.subheader("🎨 Decoration Suggestions")
@@ -266,8 +296,8 @@ elif st.session_state.page == "analysis":
                     st.write("✨ " + tip)
 
                 st.caption(
-                    "AI results are preliminary and may vary depending "
-                    "on image quality, lighting, camera angle and training data."
+                    "AI results are preliminary and may vary "
+                    "depending on image quality and training data."
                 )
 
             except Exception as error:
@@ -275,7 +305,133 @@ elif st.session_state.page == "analysis":
                 st.error("Analysis could not be completed.")
                 st.write(str(error))
 
+        # AI REDESIGN BUTTON
         st.divider()
+
+        st.subheader("✨ Generate Your Dream Room")
+
+        if st.button(
+            "🪄 Generate AI Redesign",
+            key=f"redesign_{index}"
+        ):
+
+            try:
+
+                worker_url = st.secrets["WORKER_URL"]
+                app_secret = st.secrets["APP_SECRET"]
+
+                # PREPARE IMAGE
+                resized_image = image.copy().convert("RGB")
+                resized_image.thumbnail((512, 512))
+
+                image_buffer = io.BytesIO()
+
+                resized_image.save(
+                    image_buffer,
+                    format="JPEG",
+                    quality=85
+                )
+
+                image_bytes = image_buffer.getvalue()
+
+                # CONNECT TO CLOUDFLARE WORKER
+                with st.spinner(
+                    "🎨 AI is redesigning your room. Please wait..."
+                ):
+
+                    response = requests.post(
+                        worker_url,
+                        headers={
+                            "x-app-key": app_secret
+                        },
+                        files={
+                            "image": (
+                                "room.jpg",
+                                image_bytes,
+                                "image/jpeg"
+                            )
+                        },
+                        data={
+                            "room_type": room_type,
+                            "style": design_style
+                        },
+                        timeout=180
+                    )
+
+                if response.status_code != 200:
+
+                    st.error(
+                        "AI redesign failed. Please check "
+                        "the Worker settings."
+                    )
+
+                    st.write(response.text[:1000])
+
+                else:
+
+                    result = response.json()
+
+                    if result.get("success") and result.get("image"):
+
+                        image_data = result["image"]
+
+                        if image_data.startswith("data:"):
+                            image_data = image_data.split(",", 1)[1]
+
+                        redesigned_image = base64.b64decode(
+                            image_data
+                        )
+
+                        st.success(
+                            "🎉 Your AI room redesign is ready!"
+                        )
+
+                        st.subheader("🖼️ Before & After")
+
+                        col1, col2 = st.columns(2)
+
+                        with col1:
+                            st.write("Original Room")
+                            st.image(
+                                image,
+                                use_container_width=True
+                            )
+
+                        with col2:
+                            st.write("AI Redesigned Room")
+                            st.image(
+                                redesigned_image,
+                                use_container_width=True
+                            )
+
+                        st.download_button(
+                            "⬇️ Download Redesigned Room",
+                            data=redesigned_image,
+                            file_name="SmartRoom_AI_Redesign.png",
+                            mime="image/png",
+                            key=f"download_{index}"
+                        )
+
+                    else:
+
+                        st.error(
+                            result.get(
+                                "error",
+                                "Image generation was unsuccessful."
+                            )
+                        )
+
+            except requests.RequestException as error:
+
+                st.error("Could not connect to the AI service.")
+                st.write(str(error))
+
+            except Exception as error:
+
+                st.error("Redesign could not be completed.")
+                st.write(str(error))
+
+    st.divider()
 
     if st.button("⬅️ Upload More Pictures"):
         st.session_state.page = "upload"
