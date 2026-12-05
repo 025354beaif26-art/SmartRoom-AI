@@ -2,7 +2,7 @@
 from ultralytics import YOLO
 import numpy as np
 
-# Load the YOLO AI model
+# Load AI model
 model = YOLO("yolov8n.pt")
 
 
@@ -21,45 +21,63 @@ def detect_objects(image):
 
             detected_objects.append(object_name)
 
-    return sorted(set(detected_objects))
+    # Create image with detection boxes
+    annotated_image = results[0].plot()
+
+    return (
+        sorted(set(detected_objects)),
+        annotated_image
+    )
 
 
-def generate_suggestions(objects):
+def generate_suggestions(objects, room_type):
 
     suggestions = []
 
+    messy_objects = []
+
+    # Furniture suggestions
     if "bed" in objects:
         suggestions.append(
-            "Keep the bed in a position that allows easy movement."
+            "Arrange the bed neatly and use matching bedsheets."
         )
 
     if "chair" in objects:
         suggestions.append(
-            "Arrange chairs neatly and keep walking areas clear."
+            "Place chairs neatly and keep walking areas clear."
         )
 
-    if "dining table" in objects or "table" in objects:
+    if "dining table" in objects:
         suggestions.append(
-            "Keep tables organized and avoid unnecessary clutter."
+            "Keep the table organized and avoid unnecessary clutter."
         )
 
-    if "sofa" in objects:
+    if "couch" in objects:
         suggestions.append(
-            "Arrange seating to create a comfortable space."
+            "Arrange the sofa to create a comfortable seating area."
         )
 
     if "tv" in objects:
         suggestions.append(
-            "Place the television where it can be viewed comfortably."
+            "Position the television for comfortable viewing."
         )
 
-    if not suggestions:
+    if "book" in objects:
         suggestions.append(
-            "Try adding suitable furniture and organizing the available space."
+            "Arrange books neatly on a suitable shelf."
         )
+
+    # General decoration suggestions
+    suggestions.append(
+        f"Choose colours and decorations suitable for your {room_type}."
+    )
 
     suggestions.append(
-        "Choose matching colours and suitable lighting for your room."
+        "Use suitable lighting to make the room more welcoming."
+    )
+
+    suggestions.append(
+        "Keep enough open space for comfortable movement."
     )
 
     return suggestions
