@@ -11,7 +11,11 @@ model = YOLO("yolov8n.pt")
 def detect_objects(image):
 
     image_array = np.array(image)
-    results = model(image_array)
+
+    results = model(
+        image_array,
+        conf=0.50
+    )
 
     detected_objects = []
     detected_items = []
