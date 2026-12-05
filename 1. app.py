@@ -1,11 +1,18 @@
 
 import streamlit as st
+from PIL import Image
+from ai_engine import detect_objects, generate_suggestions
 
-st.set_page_config(page_title="SmartRoom AI")
+st.set_page_config(
+    page_title="SmartRoom AI",
+    page_icon="🏠",
+    layout="wide"
+)
 
 if "page" not in st.session_state:
     st.session_state.page = "home"
 
+# HOME PAGE
 if st.session_state.page == "home":
 
     st.title("🏠✨ SmartRoom AI")
@@ -18,6 +25,8 @@ if st.session_state.page == "home":
         st.session_state.page = "select"
         st.rerun()
 
+
+# ROOM SELECTION
 elif st.session_state.page == "select":
 
     st.title("🏠 Select Your Space")
@@ -49,6 +58,8 @@ elif st.session_state.page == "select":
             st.session_state.page = "upload"
             st.rerun()
 
+
+# IMAGE UPLOAD PAGE
 elif st.session_state.page == "upload":
 
     st.title("📸 Upload Your Room Images")
@@ -57,7 +68,7 @@ elif st.session_state.page == "upload":
         f"Selected Space: {st.session_state.selected_room}"
     )
 
-    st.subheader("📁 Option 1: Upload from Gallery")
+    st.subheader("📁 Upload from Gallery")
 
     uploaded_images = st.file_uploader(
         "Choose room pictures",
@@ -66,26 +77,92 @@ elif st.session_state.page == "upload":
     )
 
     if uploaded_images:
-        st.write("Your uploaded pictures:")
         for img in uploaded_images:
             st.image(img, width=300)
 
     st.divider()
 
-    st.subheader("📷 Option 2: Take Photo with Camera")
+    st.subheader("📷 Take Photo with Camera")
 
     camera_image = st.camera_input("Take a room picture")
 
     if camera_image:
-        st.image(camera_image, caption="Camera Picture")
+        st.image(camera_image, width=300)
 
-    st.divider()
+    # AI ANALYSIS
+    if st.button("🤖 Analyze My Room"):
 
-    if uploaded_images or camera_image:
-        st.success("Your room pictures are ready!")
+        images_to_analyze = []
+
+        for img in uploaded_images or []:
+            images_to_analyze.append(
+                (img.name, Image.open(img).convert("RGB"))
+            )
+
+        if camera_image:
+            images_to_analyze.append(
+                ("Camera Picture", Image.open(camera_image).convert("RGB"))
+            )
+
+        if not images_to_analyze:
+            st.warning("Please upload or capture a room picture.")
+
+        else:
+            st.session_state.page = "analysis"
+            st.session_state.images_to_analyze = images_to_analyze
+            st.rerun()
 
     if st.button("⬅️ Back to Room Selection"):
         st.session_state.page = "select"
+        st.rerun()
+
+
+# AI ANALYSIS PAGE
+elif st.session_state.page == "analysis":
+
+    st.title("🤖 SmartRoom AI Analysis")
+
+    st.write(
+        "Room Type: " + st.session_state.selected_room
+    )
+
+    for image_name, image in st.session_state.images_to_analyze:
+
+        st.subheader("📷 " + image_name)
+        st.image(image, width=400)
+
+        with st.spinner("AI is analyzing your room..."):
+
+            try:
+                objects = detect_objects(image)
+                suggestions = generate_suggestions(objects)
+
+                st.subheader("🔍 Detected Objects")
+
+                if objects:
+                    st.write(", ".join(objects))
+                else:
+                    st.info("No supported objects detected.")
+
+                st.subheader("📋 Room Analysis Report")
+
+                st.write(
+                    f"AI detected {len(objects)} different object types."
+                )
+
+                st.subheader("💡 Decoration Suggestions")
+
+                for suggestion in suggestions:
+                    st.write("✨ " + suggestion)
+
+            except Exception as error:
+                st.error("Analysis could not be completed.")
+                st.write(str(error))
+
+        st.divider()
+
+    if st.button("⬅️ Upload More Pictures"):
+        st.session_state.page = "upload"
         st.rerun()
 
 
