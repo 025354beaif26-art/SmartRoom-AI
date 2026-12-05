@@ -1,6 +1,8 @@
 
 from ultralytics import YOLO
 import numpy as np
+import os
+import tensorflow as tf
 
 model = YOLO("yolov8n.pt")
 
@@ -81,4 +83,44 @@ def analyze_room(objects, room_type):
     )
 
     return organization_tips, decoration_tips
+    # Clean and Messy Room Detection
+
+condition_model = None
+
+def predict_room_condition(image):
+
+    global condition_model
+
+    if condition_model is None:
+        model_path = os.path.join(
+            os.path.dirname(__file__),
+            "room_condition_model.keras"
+        )
+        condition_model = tf.keras.models.load_model(model_path)
+
+    image = image.convert("RGB")
+    image = image.resize((224, 224))
+
+    image_array = np.array(image).astype("float32")
+
+    image_array = tf.keras.applications.mobilenet_v2.preprocess_input(
+        image_array
+    )
+
+    image_array = np.expand_dims(image_array, axis=0)
+
+    prediction = condition_model.predict(
+        image_array,
+        verbose=0
+    )[0][0]
+
+    confidence = float(prediction if prediction >= 0.5 else 1 - prediction)
+
+    if confidence < 0.60:
+        return "Uncertain", round(confidence * 100, 1)
+
+    if prediction >= 0.5:
+        return "Messy", round(confidence * 100, 1)
+
+    return "Clean", round(confidence * 100, 1)
 
