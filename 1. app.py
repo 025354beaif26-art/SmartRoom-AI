@@ -1,7 +1,7 @@
 
 import streamlit as st
 from PIL import Image
-from ai_engine import detect_objects, generate_suggestions
+from ai_engine import detect_objects, analyze_room
 
 st.set_page_config(
     page_title="SmartRoom AI",
@@ -89,9 +89,6 @@ elif st.session_state.page == "upload":
 
     camera_image = st.camera_input("Take a room picture")
 
-    if camera_image:
-        st.image(camera_image, width=300)
-
     if st.button("🤖 Analyze My Room"):
 
         images_to_analyze = []
@@ -136,16 +133,16 @@ elif st.session_state.page == "analysis":
         with st.spinner("AI is analyzing your room..."):
 
             try:
-                objects, annotated_image = detect_objects(image)
+                objects, annotated_image, detected_items = (
+                    detect_objects(image)
+                )
 
-                suggestions = generate_suggestions(
-                    objects,
-                    room_type
+                organization_tips, decoration_tips = (
+                    analyze_room(objects, room_type)
                 )
 
                 st.subheader("🔍 AI Object Detection")
 
-                # Convert BGR image to RGB for display
                 display_image = annotated_image[:, :, ::-1]
 
                 st.image(
@@ -156,8 +153,12 @@ elif st.session_state.page == "analysis":
 
                 st.subheader("📦 Detected Objects")
 
-                if objects:
-                    st.write(", ".join(objects))
+                if detected_items:
+                    for item in detected_items:
+                        st.write(
+                            f"• {item['name'].title()} "
+                            f"— {item['confidence']}% confidence"
+                        )
                 else:
                     st.info("No supported objects detected.")
 
@@ -167,10 +168,31 @@ elif st.session_state.page == "analysis":
                     f"AI detected {len(objects)} different object types."
                 )
 
-                st.subheader("💡 Decoration Suggestions")
+                st.divider()
 
-                for suggestion in suggestions:
-                    st.write("✨ " + suggestion)
+                st.subheader("🧺 Room Organization Suggestions")
+
+                if organization_tips:
+                    for tip in organization_tips:
+                        st.write("✨ " + tip)
+                else:
+                    st.info(
+                        "No specific organization suggestions "
+                        "could be generated from the detected objects."
+                    )
+
+                st.divider()
+
+                st.subheader("🎨 Decoration Suggestions")
+
+                for tip in decoration_tips:
+                    st.write("✨ " + tip)
+
+                st.caption(
+                    "Suggestions are based on supported detected "
+                    "objects. This version does not yet reliably "
+                    "classify a room as clean or messy."
+                )
 
             except Exception as error:
                 st.error("Analysis could not be completed.")
@@ -181,7 +203,6 @@ elif st.session_state.page == "analysis":
     if st.button("⬅️ Upload More Pictures"):
         st.session_state.page = "upload"
         st.rerun()
-
 
 
 
