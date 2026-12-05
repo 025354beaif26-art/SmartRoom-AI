@@ -14,7 +14,7 @@ def detect_objects(image):
 
     results = model(
         image_array,
-        conf=0.50
+        conf=0.25
     )
 
     detected_objects = []
