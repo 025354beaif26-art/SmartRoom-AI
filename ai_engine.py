@@ -8,13 +8,14 @@ import tensorflow as tf
 model = YOLO("yolov8n.pt")
 
 
+# Object Detection
 def detect_objects(image):
 
-    image_array = np.array(image)
+    image_array = np.array(image.convert("RGB"))
 
     results = model(
         image_array,
-        conf=0.25
+        conf=0.40
     )
 
     detected_objects = []
@@ -77,6 +78,16 @@ def analyze_room(objects, room_type):
     if "couch" in objects:
         organization_tips.append(
             "Arrange cushions neatly on the couch."
+        )
+
+    if "dining table" in objects:
+        organization_tips.append(
+            "Keep the dining table clean and organized."
+        )
+
+    if "tv" in objects:
+        organization_tips.append(
+            "Keep the TV area tidy and cables organized."
         )
 
     decoration_tips.append(
