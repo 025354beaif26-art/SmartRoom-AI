@@ -5,11 +5,8 @@ import io
 import base64
 
 from PIL import Image
-from ai_engine import (
-    detect_objects,
-    analyze_room,
-    predict_room_condition
-)
+from ai_engine import predict_room_condition
+
 
 # PAGE SETTINGS
 st.set_page_config(
@@ -68,6 +65,7 @@ elif st.session_state.page == "select":
             st.session_state.selected_room = room
             st.session_state.page = "upload"
             st.rerun()
+
         else:
             st.warning("Please enter your space type.")
 
@@ -176,47 +174,12 @@ elif st.session_state.page == "analysis":
 
             try:
 
-                # OBJECT DETECTION
-                objects, annotated_image, detected_items = (
-                    detect_objects(image)
-                )
-
                 # ROOM CONDITION
                 condition, condition_confidence = (
                     predict_room_condition(image)
                 )
 
-                # ROOM SUGGESTIONS
-                organization_tips, decoration_tips = (
-                    analyze_room(objects, room_type)
-                )
-
-                # DISPLAY DETECTION IMAGE
-                st.subheader("🔍 AI Object Detection")
-
-                display_image = annotated_image[:, :, ::-1]
-
-                st.image(
-                    display_image,
-                    caption="Detected Objects with AI Boxes",
-                    width=600
-                )
-
-                # DETECTED OBJECTS
-                st.subheader("📦 Detected Objects")
-
-                if detected_items:
-
-                    for item in detected_items:
-                        st.write(
-                            f"• {item['name'].title()} "
-                            f"— {item['confidence']}% confidence"
-                        )
-
-                else:
-                    st.info("No supported objects detected.")
-
-                # ROOM CONDITION
+                # ROOM CONDITION ANALYSIS
                 st.subheader("🧹 Room Condition Analysis")
 
                 if condition == "Messy":
@@ -229,12 +192,15 @@ elif st.session_state.page == "analysis":
                     st.write(
                         "✨ Your room needs some organization."
                     )
+
                     st.write(
                         "✨ Arrange scattered items in their proper places."
                     )
+
                     st.write(
                         "✨ Keep the floor and walking areas clear."
                     )
+
                     st.write(
                         "✨ Organize furniture and storage spaces."
                     )
@@ -249,12 +215,15 @@ elif st.session_state.page == "analysis":
                     st.write(
                         "✨ Your room appears organized."
                     )
+
                     st.write(
                         "✨ Try adding decorative plants."
                     )
+
                     st.write(
                         "✨ Use matching colours for a coordinated look."
                     )
+
                     st.write(
                         "✨ Improve the atmosphere with suitable lighting."
                     )
@@ -267,30 +236,55 @@ elif st.session_state.page == "analysis":
                         "better lighting."
                     )
 
-                # ROOM REPORT
+                # ROOM ANALYSIS REPORT
                 st.subheader("📋 Room Analysis Report")
 
+                st.write(f"Room Type: {room_type}")
+                st.write(f"Room Condition: {condition}")
                 st.write(
-                    f"AI detected {len(objects)} different object types."
+                    f"Model Score: {condition_confidence}%"
                 )
 
                 # ORGANIZATION SUGGESTIONS
                 st.subheader("🧺 Room Organization Suggestions")
 
-                if organization_tips:
+                if condition == "Messy":
+
+                    organization_tips = [
+                        "Arrange scattered items in their proper places.",
+                        "Keep furniture properly arranged.",
+                        "Organize shelves and storage spaces.",
+                        "Keep floors and walking areas clear.",
+                        "Remove unnecessary clutter."
+                    ]
 
                     for tip in organization_tips:
                         st.write("✨ " + tip)
 
+                elif condition == "Clean":
+
+                    st.success(
+                        "Your room looks organized. "
+                        "Maintain its cleanliness."
+                    )
+
                 else:
 
                     st.info(
-                        "No specific organization suggestions "
-                        "could be generated."
+                        "Organization suggestions are unavailable "
+                        "because the room condition is uncertain."
                     )
 
                 # DECORATION SUGGESTIONS
                 st.subheader("🎨 Decoration Suggestions")
+
+                decoration_tips = [
+                    f"Choose a colour theme suitable for your {room_type}.",
+                    "Use suitable lighting to create a welcoming atmosphere.",
+                    "Arrange furniture to maintain comfortable walking space.",
+                    "Add suitable decorative items to improve the room's appearance.",
+                    "Use matching colours for a coordinated look."
+                ]
 
                 for tip in decoration_tips:
                     st.write("✨ " + tip)
