@@ -3,12 +3,12 @@ import streamlit as st
 import requests
 import io
 import base64
+import textwrap
 from PIL import Image
 from ai_engine import predict_room_condition
 
 # =========================================================
-# SMARTROOM AI
-# Professional AI Interior Design Website
+# SMARTROOM AI - PROFESSIONAL STREAMLIT WEBSITE
 # =========================================================
 
 st.set_page_config(
@@ -18,7 +18,9 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# ---------- SESSION STATE ----------
+# =========================================================
+# SESSION STATE
+# =========================================================
 
 DEFAULTS = {
     "page": "home",
@@ -32,9 +34,22 @@ for key, value in DEFAULTS.items():
         st.session_state[key] = value
 
 
-# ---------- GLOBAL STYLING ----------
+# =========================================================
+# HTML RENDERING HELPER
+# =========================================================
 
-st.markdown("""
+def render_html(content):
+    st.markdown(
+        textwrap.dedent(content).strip(),
+        unsafe_allow_html=True
+    )
+
+
+# =========================================================
+# PROFESSIONAL WEBSITE STYLING
+# =========================================================
+
+render_html("""
 <style>
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
@@ -62,10 +77,6 @@ html, body, [class*="css"] {
     background: rgba(246,244,238,0.92);
 }
 
-[data-testid="stToolbar"] {
-    right: 1rem;
-}
-
 .block-container {
     max-width: 1180px;
     padding-top: 1.5rem;
@@ -81,7 +92,7 @@ h1 {
     font-family: 'Playfair Display', serif;
 }
 
-p, label, .stMarkdown {
+p, label {
     color: #454a42;
 }
 
@@ -120,20 +131,11 @@ p, label, .stMarkdown {
     border: 1px solid #e1e2d8;
     border-radius: 28px;
     padding: clamp(2rem, 5vw, 4.5rem);
-    min-height: 340px;
+    min-height: 350px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     margin-bottom: 1.5rem;
-}
-
-.eyebrow {
-    color: #66745f;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    font-size: 0.75rem;
-    font-weight: 800;
-    margin-bottom: 1rem;
 }
 
 .hero-title {
@@ -172,6 +174,13 @@ p, label, .stMarkdown {
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.15em;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 15px;
 }
 
 .feature-card {
@@ -270,38 +279,45 @@ div[data-testid="stSelectbox"] > div > div {
         min-height: 300px;
     }
 
-    .feature-card {
-        padding: 0.8rem;
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .navhint {
+        font-size: 0.7rem;
     }
 }
 
 </style>
-""", unsafe_allow_html=True)
+""")
 
 
-# ---------- SHARED HEADER ----------
+# =========================================================
+# HEADER AND FOOTER
+# =========================================================
 
 def header(active="Home"):
-    st.markdown(f"""
+
+    render_html(f"""
     <div class="topline">
         <div class="brand">🏠 <span>SmartRoom</span> AI</div>
         <div class="navhint">
-            Your intelligent room design studio
-            &nbsp; · &nbsp; {active}
+            Your intelligent room design studio · {active}
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 def footer():
-    st.markdown("""
+
+    render_html("""
     <div class="footer">
         <b>SmartRoom AI</b> · Analyze. Organize. Redesign.
         <span style="float:right">
             AI-assisted ideas for better spaces
         </span>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 def go(page):
@@ -317,7 +333,7 @@ if st.session_state.page == "home":
 
     header("Home")
 
-    st.markdown("""
+    render_html("""
     <div class="hero">
 
         <div class="pill">
@@ -337,9 +353,7 @@ if st.session_state.page == "home":
         </div>
 
     </div>
-    """, unsafe_allow_html=True)
-
-    # Main action button
+    """)
 
     if st.button(
         "✨ Start Designing →",
@@ -349,20 +363,12 @@ if st.session_state.page == "home":
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Three feature highlights
+    render_html("""
+    <div class="section-kicker">
+        YOUR SMART DESIGN STUDIO
+    </div>
 
-    st.markdown(
-        '<div class="section-kicker">YOUR SMART DESIGN STUDIO</div>',
-        unsafe_allow_html=True
-    )
-
-    st.markdown("""
-    <div style="
-        display:grid;
-        grid-template-columns:repeat(3,1fr);
-        gap:15px;
-        margin-top:15px;
-    ">
+    <div class="feature-grid">
 
         <div class="feature-card">
             <div class="feature-icon">🧠</div>
@@ -389,7 +395,7 @@ if st.session_state.page == "home":
         </div>
 
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     footer()
 
@@ -412,8 +418,6 @@ elif st.session_state.page == "select":
     st.write(
         "Choose the type of room or space you want SmartRoom AI to analyze."
     )
-
-    st.markdown('<div class="soft-panel">', unsafe_allow_html=True)
 
     room_options = [
         "Bedroom",
@@ -445,20 +449,21 @@ elif st.session_state.page == "select":
     )
 
     if room == "Other":
+
         room = st.text_input(
             "Enter your space type",
             value=""
         )
 
-    st.markdown("</div>", unsafe_allow_html=True)
+    left, right = st.columns([1, 5])
 
-    a, b = st.columns([1, 5])
+    with left:
 
-    with a:
         if st.button("← Home"):
             go("home")
 
-    with b:
+    with right:
+
         if st.button("Continue →", type="primary"):
 
             if str(room).strip():
@@ -467,6 +472,7 @@ elif st.session_state.page == "select":
                 go("upload")
 
             else:
+
                 st.warning("Please enter your space type.")
 
     footer()
@@ -560,12 +566,18 @@ elif st.session_state.page == "upload":
 
             if camera_image:
 
-                images_to_analyze.append(
-                    (
-                        "Camera Picture",
-                        Image.open(camera_image).convert("RGB")
+                try:
+
+                    images_to_analyze.append(
+                        (
+                            "Camera Picture",
+                            Image.open(camera_image).convert("RGB")
+                        )
                     )
-                )
+
+                except Exception:
+
+                    st.warning("Could not read the camera picture.")
 
             if not images_to_analyze:
 
@@ -629,6 +641,13 @@ elif st.session_state.page == "analysis":
     st.caption(
         "Your selected style will be used when you generate the redesign."
     )
+
+    if not st.session_state.images_to_analyze:
+
+        st.warning("No room pictures found. Please upload a picture first.")
+
+        if st.button("Go to image upload"):
+            go("upload")
 
     for index, (image_name, image) in enumerate(
         st.session_state.images_to_analyze
@@ -720,7 +739,6 @@ elif st.session_state.page == "analysis":
                     st.markdown("#### Smart suggestions")
 
                     for tip in tips:
-
                         st.write(f"• {tip}")
 
                     st.caption(
@@ -738,15 +756,11 @@ elif st.session_state.page == "analysis":
 
         # AI DESIGN GENERATOR
 
-        st.markdown(
-            '<div class="soft-panel">',
-            unsafe_allow_html=True
-        )
-
-        st.markdown(
-            '<div class="result-label">AI DESIGN GENERATOR</div>',
-            unsafe_allow_html=True
-        )
+        render_html("""
+        <div class="soft-panel">
+            <div class="result-label">AI DESIGN GENERATOR</div>
+        </div>
+        """)
 
         st.subheader("Imagine a refreshed version")
 
@@ -832,7 +846,10 @@ elif st.session_state.page == "analysis":
                             "Your AI redesign is ready."
                         )
 
-                        before, after = st.columns(2, gap="medium")
+                        before, after = st.columns(
+                            2,
+                            gap="medium"
+                        )
 
                         with before:
 
@@ -885,8 +902,6 @@ elif st.session_state.page == "analysis":
 
                 st.caption(str(error))
 
-        st.markdown("</div>", unsafe_allow_html=True)
-
     # BOTTOM NAVIGATION
 
     st.markdown("---")
@@ -896,13 +911,11 @@ elif st.session_state.page == "analysis":
     with left:
 
         if st.button("＋ Upload more photos"):
-
             go("upload")
 
     with right:
 
         if st.button("⌂ Back to home"):
-
             go("home")
 
     footer()
