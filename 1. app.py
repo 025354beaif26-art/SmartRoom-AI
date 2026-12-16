@@ -39,9 +39,8 @@ for key, value in DEFAULTS.items():
 # =========================================================
 
 def render_html(content):
-    st.markdown(
-        textwrap.dedent(content).strip(),
-        unsafe_allow_html=True
+    st.html(
+        textwrap.dedent(content).strip()
     )
 
 
