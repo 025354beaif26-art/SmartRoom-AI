@@ -1,4 +1,3 @@
-
 import streamlit as st
 import requests
 import io
@@ -8,11 +7,11 @@ from PIL import Image
 from ai_engine import predict_room_condition
 
 # =========================================================
-# SMARTROOM AI - PROFESSIONAL STREAMLIT WEBSITE
+# SMARTROOM AI - SAME ROOM, BETTER LOOK
 # =========================================================
 
 st.set_page_config(
-    page_title="SmartRoom AI | Smart Interior Designer",
+    page_title="SmartRoom AI | Room Organizer",
     page_icon="🏠",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -25,8 +24,7 @@ st.set_page_config(
 DEFAULTS = {
     "page": "home",
     "selected_room": "Bedroom",
-    "images_to_analyze": [],
-    "design_style": "Modern"
+    "images_to_analyze": []
 }
 
 for key, value in DEFAULTS.items():
@@ -39,18 +37,15 @@ for key, value in DEFAULTS.items():
 # =========================================================
 
 def render_html(content):
-    st.html(
-        textwrap.dedent(content).strip()
-    )
+    st.html(textwrap.dedent(content).strip())
 
 
 # =========================================================
-# PROFESSIONAL WEBSITE STYLING
+# WEBSITE STYLING
 # =========================================================
 
 render_html("""
 <style>
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 
 :root {
@@ -121,12 +116,7 @@ p, label {
 }
 
 .hero {
-    background: linear-gradient(
-        115deg,
-        #e8e9df 0%,
-        #f0eee5 54%,
-        #e5e8df 100%
-    );
+    background: linear-gradient(115deg, #e8e9df 0%, #f0eee5 54%, #e5e8df 100%);
     border: 1px solid #e1e2d8;
     border-radius: 28px;
     padding: clamp(2rem, 5vw, 4.5rem);
@@ -286,7 +276,6 @@ div[data-testid="stSelectbox"] > div > div {
         font-size: 0.7rem;
     }
 }
-
 </style>
 """)
 
@@ -296,24 +285,22 @@ div[data-testid="stSelectbox"] > div > div {
 # =========================================================
 
 def header(active="Home"):
-
     render_html(f"""
     <div class="topline">
         <div class="brand">🏠 <span>SmartRoom</span> AI</div>
         <div class="navhint">
-            Your intelligent room design studio · {active}
+            Same Room, Better Look · {active}
         </div>
     </div>
     """)
 
 
 def footer():
-
     render_html("""
     <div class="footer">
-        <b>SmartRoom AI</b> · Analyze. Organize. Redesign.
+        <b>SmartRoom AI</b> · Analyze. Organize. Refresh.
         <span style="float:right">
-            AI-assisted ideas for better spaces
+            Same room. Cleaner space.
         </span>
     </div>
     """)
@@ -334,65 +321,48 @@ if st.session_state.page == "home":
 
     render_html("""
     <div class="hero">
-
-        <div class="pill">
-            ✨ AI-POWERED ROOM DESIGN
-        </div>
-
+        <div class="pill">✨ AI-POWERED ROOM ORGANIZER</div>
         <div class="hero-title">
-            Your Space.<br>
-            Your Style.<br>
-            A Smarter Design.
+            Same Room.<br>
+            Better Look.
         </div>
-
         <div class="hero-copy">
-            Discover the potential of your room with AI-powered
-            room analysis, smart organization suggestions,
-            and creative redesign ideas.
+            Let SmartRoom AI analyze your room and create a cleaner,
+            more organized version while keeping your original room,
+            furniture and layout.
         </div>
-
     </div>
     """)
 
-    if st.button(
-        "✨ Start Designing →",
-        type="primary"
-    ):
+    if st.button("✨ Start Organizing →", type="primary"):
         go("select")
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     render_html("""
-    <div class="section-kicker">
-        YOUR SMART DESIGN STUDIO
-    </div>
-
+    <div class="section-kicker">YOUR SMART ROOM STUDIO</div>
     <div class="feature-grid">
-
         <div class="feature-card">
             <div class="feature-icon">🧠</div>
             <div class="feature-title">AI Room Analysis</div>
             <div class="feature-copy">
-                Understand your room's current condition.
+                Check whether your room appears clean or messy.
             </div>
         </div>
-
         <div class="feature-card">
             <div class="feature-icon">💡</div>
             <div class="feature-title">Smart Suggestions</div>
             <div class="feature-copy">
-                Discover practical organization ideas.
+                Get simple ideas to organize your space.
             </div>
         </div>
-
         <div class="feature-card">
-            <div class="feature-icon">🎨</div>
-            <div class="feature-title">AI Redesign</div>
+            <div class="feature-icon">🧹</div>
+            <div class="feature-title">AI Clean-up Preview</div>
             <div class="feature-copy">
-                Explore beautiful new room concepts.
+                See a tidier version while keeping the same room layout.
             </div>
         </div>
-
     </div>
     """)
 
@@ -412,34 +382,17 @@ elif st.session_state.page == "select":
         unsafe_allow_html=True
     )
 
-    st.title("What would you like to refresh?")
-
-    st.write(
-        "Choose the type of room or space you want SmartRoom AI to analyze."
-    )
+    st.title("Which room would you like to organize?")
+    st.write("Choose the room or space you want SmartRoom AI to analyze.")
 
     room_options = [
-        "Bedroom",
-        "Living Room",
-        "Kitchen",
-        "Classroom",
-        "Study Room",
-        "Office",
-        "Dining Room",
-        "Kids Room",
-        "Bathroom",
-        "Hotel Room",
-        "Shop",
-        "Other"
+        "Bedroom", "Living Room", "Kitchen", "Classroom",
+        "Study Room", "Office", "Dining Room", "Kids Room",
+        "Bathroom", "Hotel Room", "Shop", "Other"
     ]
 
     current = st.session_state.selected_room
-
-    default_index = (
-        room_options.index(current)
-        if current in room_options
-        else 0
-    )
+    default_index = room_options.index(current) if current in room_options else 0
 
     room = st.selectbox(
         "Select your room type",
@@ -448,30 +401,20 @@ elif st.session_state.page == "select":
     )
 
     if room == "Other":
-
-        room = st.text_input(
-            "Enter your space type",
-            value=""
-        )
+        room = st.text_input("Enter your space type", value="")
 
     left, right = st.columns([1, 5])
 
     with left:
-
         if st.button("← Home"):
             go("home")
 
     with right:
-
         if st.button("Continue →", type="primary"):
-
             if str(room).strip():
-
                 st.session_state.selected_room = str(room).strip()
                 go("upload")
-
             else:
-
                 st.warning("Please enter your space type.")
 
     footer()
@@ -491,14 +434,11 @@ elif st.session_state.page == "upload":
     )
 
     st.title("Show us your space")
-
-    st.write(
-        f"Selected space: **{st.session_state.selected_room}**"
-    )
+    st.write(f"Selected space: **{st.session_state.selected_room}**")
 
     st.info(
-        "For the clearest analysis, use a well-lit photo "
-        "where most of the room is visible."
+        "For the clearest analysis, use a well-lit photo where most "
+        "of the room is visible."
     )
 
     uploaded_images = st.file_uploader(
@@ -509,92 +449,59 @@ elif st.session_state.page == "upload":
     )
 
     if uploaded_images:
-
-        preview_cols = st.columns(
-            min(3, len(uploaded_images))
-        )
+        preview_cols = st.columns(min(3, len(uploaded_images)))
 
         for i, img in enumerate(uploaded_images):
-
             with preview_cols[i % len(preview_cols)]:
-
-                st.image(
-                    img,
-                    caption=img.name,
-                    use_container_width=True
-                )
+                st.image(img, caption=img.name, use_container_width=True)
 
     st.markdown("#### Or take a picture")
-
     camera_image = st.camera_input("Use your camera")
 
     left, right = st.columns([1, 5])
 
     with left:
-
         if st.button("← Back"):
             go("select")
 
     with right:
-
-        if st.button(
-            "Analyze my room →",
-            type="primary"
-        ):
+        if st.button("Analyze my room →", type="primary"):
 
             images_to_analyze = []
 
             for img in uploaded_images or []:
-
                 try:
-
                     img.seek(0)
-
                     images_to_analyze.append(
-                        (
-                            img.name,
-                            Image.open(img).convert("RGB")
-                        )
+                        (img.name, Image.open(img).convert("RGB"))
                     )
-
                 except Exception:
-
                     st.warning(
                         f"Could not read {img.name}. Please try another image."
                     )
 
             if camera_image:
-
                 try:
-
                     images_to_analyze.append(
                         (
                             "Camera Picture",
                             Image.open(camera_image).convert("RGB")
                         )
                     )
-
                 except Exception:
-
                     st.warning("Could not read the camera picture.")
 
             if not images_to_analyze:
-
-                st.warning(
-                    "Please upload or capture at least one room picture."
-                )
-
+                st.warning("Please upload or capture at least one room picture.")
             else:
-
                 st.session_state.images_to_analyze = images_to_analyze
-
                 go("analysis")
 
     footer()
 
 
 # =========================================================
-# ANALYSIS AND REDESIGN
+# ANALYSIS AND AI CLEAN-UP PREVIEW
 # =========================================================
 
 elif st.session_state.page == "analysis":
@@ -602,49 +509,16 @@ elif st.session_state.page == "analysis":
     header("AI room studio")
 
     st.markdown(
-        '<div class="section-kicker">STEP 03 · ANALYSIS & REDESIGN</div>',
+        '<div class="section-kicker">STEP 03 · ANALYSIS & CLEAN-UP</div>',
         unsafe_allow_html=True
     )
 
-    st.title("Your room design studio")
-
+    st.title("Your room analysis")
     room_type = st.session_state.selected_room
-
     st.write(f"Space selected: **{room_type}**")
 
-    design_styles = [
-        "Modern",
-        "Luxury",
-        "Minimalist",
-        "Simple",
-        "Classic",
-        "Scandinavian"
-    ]
-
-    current_style = st.session_state.design_style
-
-    style_index = (
-        design_styles.index(current_style)
-        if current_style in design_styles
-        else 0
-    )
-
-    design_style = st.selectbox(
-        "Choose a redesign style",
-        design_styles,
-        index=style_index
-    )
-
-    st.session_state.design_style = design_style
-
-    st.caption(
-        "Your selected style will be used when you generate the redesign."
-    )
-
     if not st.session_state.images_to_analyze:
-
         st.warning("No room pictures found. Please upload a picture first.")
-
         if st.button("Go to image upload"):
             go("upload")
 
@@ -653,37 +527,21 @@ elif st.session_state.page == "analysis":
     ):
 
         st.markdown("---")
+        st.subheader(f"Room photo {index + 1}: {image_name}")
 
-        st.subheader(
-            f"Room photo {index + 1}: {image_name}"
-        )
-
-        image_col, analysis_col = st.columns(
-            [1.05, 0.95],
-            gap="large"
-        )
-
-        # ORIGINAL IMAGE
+        image_col, analysis_col = st.columns([1.05, 0.95], gap="large")
 
         with image_col:
-
             st.image(
                 image,
                 caption="Original room",
                 use_container_width=True
             )
 
-        # ROOM CONDITION ANALYSIS
-
         with analysis_col:
-
             with st.spinner("Analyzing room condition..."):
-
                 try:
-
-                    condition, condition_confidence = (
-                        predict_room_condition(image)
-                    )
+                    condition, condition_confidence = predict_room_condition(image)
 
                     st.markdown(
                         '<div class="result-label">ROOM CONDITION</div>',
@@ -691,52 +549,43 @@ elif st.session_state.page == "analysis":
                     )
 
                     if condition == "Messy":
-
                         st.warning(
                             f"Messy · {condition_confidence}% model score"
                         )
-
                         st.write(
                             "Your room may benefit from a little organization."
                         )
-
                         tips = [
                             "Arrange scattered items in their proper places.",
                             "Keep floors and walking areas clear.",
                             "Organize shelves and storage spaces.",
-                            "Remove unnecessary clutter where possible."
+                            "Put loose belongings neatly in their usual places."
                         ]
 
                     elif condition == "Clean":
-
                         st.success(
                             f"Clean · {condition_confidence}% model score"
                         )
-
                         st.write(
-                            "Your room appears organized. "
-                            "Consider refreshing its look."
+                            "Your room appears organized. Keep it tidy with "
+                            "small daily organization habits."
                         )
-
                         tips = [
-                            "Try adding a decorative plant.",
-                            "Use a coordinated colour palette.",
-                            "Improve the atmosphere with suitable lighting.",
-                            "Keep furniture placement comfortable and practical."
+                            "Keep frequently used items in their usual places.",
+                            "Keep floors and walking areas clear.",
+                            "Straighten bedding and cushions when needed.",
+                            "Return loose belongings after use."
                         ]
 
                     else:
-
                         st.info(
                             "Uncertain · Try a clearer, well-lit room photo."
                         )
-
                         tips = [
                             "Try another photo showing more of the room in good lighting."
                         ]
 
                     st.markdown("#### Smart suggestions")
-
                     for tip in tips:
                         st.write(f"• {tip}")
 
@@ -746,63 +595,49 @@ elif st.session_state.page == "analysis":
                     )
 
                 except Exception as error:
-
-                    st.error(
-                        "Room analysis could not be completed."
-                    )
-
+                    st.error("Room analysis could not be completed.")
                     st.exception(error)
-
-        # AI DESIGN GENERATOR
 
         render_html("""
         <div class="soft-panel">
-            <div class="result-label">AI DESIGN GENERATOR</div>
+            <div class="result-label">SAME ROOM, BETTER LOOK</div>
         </div>
         """)
 
-        st.subheader("Imagine a refreshed version")
-
+        st.subheader("AI clean-up preview")
         st.write(
-            f"Generate a **{design_style}** redesign concept "
-            f"for this {room_type.lower()}."
+            "Generate a tidier version of this photo. SmartRoom AI will try "
+            "to preserve the original room, furniture, colours and layout."
         )
 
         if st.button(
-            "✨ Generate AI redesign",
+            "✨ Clean & Organize My Room",
             key=f"redesign_{index}",
             type="primary"
         ):
 
             try:
-
                 worker_url = st.secrets["WORKER_URL"]
-
                 app_secret = st.secrets["APP_SECRET"]
 
                 resized_image = image.copy().convert("RGB")
-
                 resized_image.thumbnail((500, 500))
 
                 image_buffer = io.BytesIO()
-
                 resized_image.save(
                     image_buffer,
                     format="JPEG",
                     quality=85
                 )
-
                 image_bytes = image_buffer.getvalue()
 
                 with st.spinner(
-                    "AI is creating your room redesign. This may take a little while..."
+                    "AI is preparing your room clean-up preview. "
+                    "This may take a little while..."
                 ):
-
                     response = requests.post(
                         worker_url,
-                        headers={
-                            "x-app-key": app_secret
-                        },
+                        headers={"x-app-key": app_secret},
                         files={
                             "image": (
                                 "room.jpg",
@@ -811,73 +646,55 @@ elif st.session_state.page == "analysis":
                             )
                         },
                         data={
-                            "room_type": room_type,
-                            "style": design_style
+                            "room_type": room_type
                         },
                         timeout=180
                     )
 
                 if response.status_code != 200:
-
-                    st.error(
-                        "AI redesign service returned an error."
-                    )
-
+                    st.error("AI clean-up service returned an error.")
                     st.code(response.text[:1000])
 
                 else:
-
                     result = response.json()
 
                     if result.get("success") and result.get("image"):
-
                         image_data = result["image"]
 
                         if image_data.startswith("data:"):
-
                             image_data = image_data.split(",", 1)[1]
 
-                        redesigned_image = base64.b64decode(
-                            image_data
-                        )
+                        redesigned_image = base64.b64decode(image_data)
 
-                        st.success(
-                            "Your AI redesign is ready."
-                        )
+                        st.success("Your room clean-up preview is ready.")
 
-                        before, after = st.columns(
-                            2,
-                            gap="medium"
-                        )
+                        before, after = st.columns(2, gap="medium")
 
                         with before:
-
-                            st.markdown("**BEFORE · ORIGINAL**")
-
-                            st.image(
-                                image,
-                                use_container_width=True
-                            )
+                            st.markdown("**BEFORE · ORIGINAL ROOM**")
+                            st.image(image, use_container_width=True)
 
                         with after:
-
-                            st.markdown("**AFTER · AI CONCEPT**")
-
+                            st.markdown("**AFTER · CLEAN-UP PREVIEW**")
                             st.image(
                                 redesigned_image,
                                 use_container_width=True
                             )
 
                         st.download_button(
-                            "↓ Download redesigned image",
+                            "↓ Download clean room image",
                             data=redesigned_image,
-                            file_name="SmartRoom_AI_Redesign.png",
+                            file_name="SmartRoom_AI_Clean_Room.png",
                             mime="image/png",
                             key=f"download_{index}"
                         )
 
-                    else:
+                        st.caption(
+                            "Note: AI-generated previews may still make small "
+                            "visual changes. Always compare with your original photo."
+                        )
 
+                    else:
                         st.error(
                             result.get(
                                 "error",
@@ -886,34 +703,25 @@ elif st.session_state.page == "analysis":
                         )
 
             except requests.RequestException as error:
-
-                st.error(
-                    "Could not connect to the AI redesign service."
-                )
-
+                st.error("Could not connect to the AI clean-up service.")
                 st.caption(str(error))
 
             except Exception as error:
-
                 st.error(
-                    "Redesign could not be completed. Check the service settings."
+                    "Clean-up preview could not be completed. "
+                    "Check the service settings."
                 )
-
                 st.caption(str(error))
-
-    # BOTTOM NAVIGATION
 
     st.markdown("---")
 
     left, right = st.columns(2)
 
     with left:
-
         if st.button("＋ Upload more photos"):
             go("upload")
 
     with right:
-
         if st.button("⌂ Back to home"):
             go("home")
 
