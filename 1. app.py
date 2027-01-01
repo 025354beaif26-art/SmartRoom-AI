@@ -26,8 +26,14 @@ st.set_page_config(
 
 DEFAULTS = {
     "page": "home",
+    "mode": "auto_clean",
     "selected_room": "Bedroom",
-    "images_to_analyze": []
+    "images_to_analyze": [],
+    "design_style": "Modern",
+    "design_color": "Warm Beige",
+    "design_lighting": "Natural",
+    "design_permission": "Preserve my room",
+    "design_instructions": ""
 }
 
 for key, value in DEFAULTS.items():
@@ -50,9 +56,8 @@ def render_html(content):
 
 is_home = st.session_state.page == "home"
 
-base_css = """
+render_html("""
 <style>
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
 html, body, [class*="css"] {
@@ -163,18 +168,12 @@ div[data-testid="stSelectbox"] > div > div {
     border-radius: 14px;
 }
 
-.section-kicker {
+.section-kicker,
+.result-label {
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: #71816a;
-}
-
-.result-label {
-    font-size: 0.76rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
     color: #71816a;
 }
 
@@ -191,6 +190,31 @@ div[data-testid="stSelectbox"] > div > div {
     padding-top: 1rem;
     color: var(--footer-text);
     font-size: 0.82rem;
+}
+
+.mode-card {
+    background: #fffefa;
+    border: 1px solid #e7e4da;
+    border-radius: 18px;
+    padding: 22px;
+    min-height: 170px;
+}
+
+.mode-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.mode-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #283027;
+}
+
+.mode-copy {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #73796e;
 }
 
 @media(max-width:700px) {
@@ -212,22 +236,18 @@ div[data-testid="stSelectbox"] > div > div {
         font-size: 0.65rem;
     }
 }
-
 </style>
-"""
-
-render_html(base_css)
+""")
 
 
 # =====================================================
-# HOME PAGE THEME
+# PAGE THEMES
 # =====================================================
 
 if is_home:
 
     render_html("""
     <style>
-
     :root {
         --nav-text: #ffffff;
         --nav-accent: #dce6d3;
@@ -248,20 +268,13 @@ if is_home:
         center center / cover fixed no-repeat !important;
     }
 
-    [data-testid="stHeader"] {
-        background: transparent;
-    }
-
+    [data-testid="stHeader"],
     [data-testid="stToolbar"] {
         background: transparent;
     }
 
     .block-container {
         min-height: 100vh;
-    }
-
-    .hero {
-        min-height: 68vh;
     }
 
     .hero-tag,
@@ -283,9 +296,7 @@ if is_home:
     div.stButton > button:hover {
         background: #586950;
         border-color: #586950;
-        color: white;
     }
-
     </style>
     """)
 
@@ -293,7 +304,6 @@ else:
 
     render_html("""
     <style>
-
     :root {
         --nav-text: #283027;
         --nav-accent: #71816a;
@@ -310,7 +320,6 @@ else:
     [data-testid="stHeader"] {
         background: #f7f5ef;
     }
-
     </style>
     """)
 
@@ -322,7 +331,7 @@ else:
 def header():
     render_html("""
     <div class="navbar">
-        <div class="brand"> SmartRoom <span>AI</span></div>
+        <div class="brand">SmartRoom <span>AI</span></div>
         <div class="nav-links">
             ANALYZE · ORGANIZE · REFRESH
         </div>
@@ -340,6 +349,124 @@ def footer():
 
 
 # =====================================================
+# AI IMAGE GENERATION FUNCTION
+# =====================================================
+
+def generate_room_image(image, mode, index):
+
+    worker_url = st.secrets["WORKER_URL"]
+    app_secret = st.secrets["APP_SECRET"]
+
+    resized_image = image.copy().convert("RGB")
+    resized_image.thumbnail((500, 500))
+
+    image_buffer = io.BytesIO()
+
+    resized_image.save(
+        image_buffer,
+        format="JPEG",
+        quality=85
+    )
+
+    image_bytes = image_buffer.getvalue()
+
+    request_data = {
+        "room_type": st.session_state.selected_room,
+        "mode": mode
+    }
+
+    if mode == "custom_design":
+        request_data.update({
+            "style": st.session_state.design_style,
+            "color": st.session_state.design_color,
+            "lighting": st.session_state.design_lighting,
+            "permission": st.session_state.design_permission,
+            "instructions": st.session_state.design_instructions
+        })
+
+    with st.spinner(
+        "AI is creating your room preview. Please wait..."
+    ):
+
+        response = requests.post(
+            worker_url,
+            headers={
+                "x-app-key": app_secret
+            },
+            files={
+                "image": (
+                    "room.jpg",
+                    image_bytes,
+                    "image/jpeg"
+                )
+            },
+            data=request_data,
+            timeout=180
+        )
+
+    if response.status_code != 200:
+        st.error("AI service returned an error.")
+        st.code(response.text[:1000])
+        return
+
+    result = response.json()
+
+    if result.get("success") and result.get("image"):
+
+        image_data = result["image"]
+
+        if image_data.startswith("data:"):
+            image_data = image_data.split(",", 1)[1]
+
+        redesigned_image = base64.b64decode(image_data)
+
+        st.success("Your AI room preview is ready!")
+
+        before, after = st.columns(2, gap="medium")
+
+        with before:
+            st.markdown("**BEFORE · ORIGINAL ROOM**")
+            st.image(
+                image,
+                use_container_width=True
+            )
+
+        with after:
+            st.markdown("**AFTER · AI PREVIEW**")
+            st.image(
+                redesigned_image,
+                use_container_width=True
+            )
+
+        filename = (
+            "SmartRoom_AI_Clean_Room.png"
+            if mode == "auto_clean"
+            else "SmartRoom_AI_Custom_Design.png"
+        )
+
+        st.download_button(
+            "↓ Download AI room image",
+            data=redesigned_image,
+            file_name=filename,
+            mime="image/png",
+            key=f"download_{mode}_{index}"
+        )
+
+        st.caption(
+            "AI-generated previews may make visual changes. "
+            "Compare the result with your original photo."
+        )
+
+    else:
+        st.error(
+            result.get(
+                "error",
+                "Image generation was unsuccessful."
+            )
+        )
+
+
+# =====================================================
 # HOMEPAGE
 # =====================================================
 
@@ -349,7 +476,6 @@ if st.session_state.page == "home":
 
     render_html("""
     <div class="hero">
-
         <div class="hero-tag">
             AI-POWERED INTERIOR & ROOM ORGANIZER
         </div>
@@ -364,12 +490,166 @@ if st.session_state.page == "home":
             Analyze your space, get helpful suggestions and explore
             beautiful room design possibilities.
         </div>
-
     </div>
     """)
 
     if st.button("✨ Start Designing →", type="primary"):
-        go("select")
+        go("modes")
+
+
+# =====================================================
+# MODE SELECTION
+# =====================================================
+
+elif st.session_state.page == "modes":
+
+    header()
+
+    st.markdown(
+        '<div class="section-kicker">CHOOSE YOUR EXPERIENCE</div>',
+        unsafe_allow_html=True
+    )
+
+    st.title("How would you like to transform your space?")
+    st.write(
+        "Choose an AI experience to get started."
+    )
+
+    col1, col2, col3 = st.columns(3, gap="medium")
+
+    with col1:
+        render_html("""
+        <div class="mode-card">
+            <div class="mode-icon">🧹</div>
+            <div class="mode-title">Auto Clean</div>
+            <div class="mode-copy">
+                Organize your room while trying to preserve
+                its original layout and furniture.
+            </div>
+        </div>
+        """)
+
+        if st.button("Choose Auto Clean →", key="auto_mode"):
+            st.session_state.mode = "auto_clean"
+            go("select")
+
+    with col2:
+        render_html("""
+        <div class="mode-card">
+            <div class="mode-icon">🎨</div>
+            <div class="mode-title">Custom Design</div>
+            <div class="mode-copy">
+                Select a style, colours, lighting and
+                decide how much you want to change.
+            </div>
+        </div>
+        """)
+
+        if st.button("Choose Custom Design →", key="custom_mode"):
+            st.session_state.mode = "custom_design"
+            go("select")
+
+    with col3:
+        render_html("""
+        <div class="mode-card">
+            <div class="mode-icon">✨</div>
+            <div class="mode-title">Explore Ideas</div>
+            <div class="mode-copy">
+                Explore interior styles and get inspiration
+                for your next room design.
+            </div>
+        </div>
+        """)
+
+        if st.button("Explore Ideas →", key="explore_mode"):
+            go("explore")
+
+    if st.button("← Home"):
+        go("home")
+
+    footer()
+
+
+# =====================================================
+# EXPLORE IDEAS
+# =====================================================
+
+elif st.session_state.page == "explore":
+
+    header()
+
+    st.markdown(
+        '<div class="section-kicker">DESIGN INSPIRATION</div>',
+        unsafe_allow_html=True
+    )
+
+    st.title("Explore beautiful room styles")
+    st.write(
+        "Discover different interior styles and choose one "
+        "as inspiration for your own room."
+    )
+
+    ideas = [
+        {
+            "name": "Modern",
+            "description": "Clean lines, balanced furniture and a contemporary look.",
+            "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900"
+        },
+        {
+            "name": "Minimalist",
+            "description": "Simple spaces, fewer distractions and functional design.",
+            "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900"
+        },
+        {
+            "name": "Japandi",
+            "description": "Natural materials, warm wood and calm neutral tones.",
+            "image": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900"
+        },
+        {
+            "name": "Scandinavian",
+            "description": "Bright rooms, natural textures and comfortable details.",
+            "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900"
+        },
+        {
+            "name": "Luxury",
+            "description": "Elegant details, rich textures and refined lighting.",
+            "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=900"
+        },
+        {
+            "name": "Cozy",
+            "description": "Soft lighting, warm colours and inviting decor.",
+            "image": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=900"
+        }
+    ]
+
+    for start in range(0, len(ideas), 2):
+
+        columns = st.columns(2, gap="large")
+
+        for column, idea in zip(columns, ideas[start:start + 2]):
+
+            with column:
+
+                st.image(
+                    idea["image"],
+                    use_container_width=True
+                )
+
+                st.subheader(idea["name"])
+                st.write(idea["description"])
+
+                if st.button(
+                    f"Use {idea['name']} style →",
+                    key=f"idea_{idea['name']}"
+                ):
+                    st.session_state.mode = "custom_design"
+                    st.session_state.design_style = idea["name"]
+                    go("select")
+
+    if st.button("← Back to experiences"):
+        go("modes")
+
+    footer()
 
 
 # =====================================================
@@ -385,8 +665,10 @@ elif st.session_state.page == "select":
         unsafe_allow_html=True
     )
 
-    st.title("Which room would you like to organize?")
-    st.write("Choose the room you want SmartRoom AI to analyze.")
+    st.title("Which room would you like to design?")
+    st.write(
+        f"Selected experience: **{st.session_state.mode.replace('_', ' ').title()}**"
+    )
 
     room_options = [
         "Bedroom",
@@ -422,8 +704,8 @@ elif st.session_state.page == "select":
     left, right = st.columns([1, 5])
 
     with left:
-        if st.button("← Home"):
-            go("home")
+        if st.button("← Back"):
+            go("modes")
 
     with right:
         if st.button("Continue →", type="primary"):
@@ -457,7 +739,7 @@ elif st.session_state.page == "upload":
     )
 
     st.info(
-        "For the clearest analysis, use a well-lit photo "
+        "For the clearest result, use a well-lit photo "
         "where most of the room is visible."
     )
 
@@ -492,7 +774,7 @@ elif st.session_state.page == "upload":
 
     with right:
 
-        if st.button("Analyze my room →", type="primary"):
+        if st.button("Continue to room →", type="primary"):
 
             images_to_analyze = []
 
@@ -510,7 +792,7 @@ elif st.session_state.page == "upload":
 
                 except Exception:
                     st.warning(
-                        f"Could not read {img.name}. Please try another image."
+                        f"Could not read {img.name}. Try another image."
                     )
 
             if camera_image:
@@ -541,23 +823,115 @@ elif st.session_state.page == "upload":
 
 
 # =====================================================
-# ROOM ANALYSIS AND AUTO CLEAN
+# ROOM ANALYSIS + AUTO CLEAN + CUSTOM DESIGN
 # =====================================================
 
 elif st.session_state.page == "analysis":
 
     header()
 
+    room_type = st.session_state.selected_room
+    mode = st.session_state.mode
+
     st.markdown(
-        '<div class="section-kicker">STEP 03 · ANALYSIS & CLEAN-UP</div>',
+        '<div class="section-kicker">STEP 03 · ROOM EXPERIENCE</div>',
         unsafe_allow_html=True
     )
 
-    st.title("Your room analysis")
-
-    room_type = st.session_state.selected_room
+    st.title("Your room workspace")
 
     st.write(f"Space selected: **{room_type}**")
+
+    if mode == "auto_clean":
+
+        st.subheader("Auto Clean")
+        st.write(
+            "AI will analyze your room and prepare a tidier preview, "
+            "while trying to preserve the original room layout."
+        )
+
+    else:
+
+        st.subheader("Custom Design")
+        st.write(
+            "Choose your preferred design settings before generating "
+            "your personalized room preview."
+        )
+
+        st.markdown("### Design preferences")
+
+        style_options = [
+            "Modern",
+            "Minimalist",
+            "Japandi",
+            "Scandinavian",
+            "Luxury",
+            "Cozy"
+        ]
+
+        color_options = [
+            "Sage Green",
+            "Warm Beige",
+            "White",
+            "Pastel"
+        ]
+
+        lighting_options = [
+            "Warm",
+            "Natural",
+            "Bright"
+        ]
+
+        permission_options = [
+            "Preserve my room",
+            "Allow decor changes",
+            "Allow furniture changes",
+            "Full redesign"
+        ]
+
+        st.session_state.design_style = st.selectbox(
+            "Choose design style",
+            style_options,
+            index=style_options.index(
+                st.session_state.design_style
+            )
+            if st.session_state.design_style in style_options else 0
+        )
+
+        st.session_state.design_color = st.selectbox(
+            "Choose colour theme",
+            color_options,
+            index=color_options.index(
+                st.session_state.design_color
+            )
+        )
+
+        st.session_state.design_lighting = st.selectbox(
+            "Choose lighting",
+            lighting_options,
+            index=lighting_options.index(
+                st.session_state.design_lighting
+            )
+        )
+
+        st.session_state.design_permission = st.selectbox(
+            "How much should AI change?",
+            permission_options,
+            index=permission_options.index(
+                st.session_state.design_permission
+            )
+        )
+
+        st.session_state.design_instructions = st.text_area(
+            "Your own instructions (optional)",
+            value=st.session_state.design_instructions,
+            placeholder="Example: Make my bedroom cozy with soft lighting and beautiful decor."
+        )
+
+        st.info(
+            "The selected permission level guides the AI. "
+            "Generated images may still contain visual differences."
+        )
 
     if not st.session_state.images_to_analyze:
 
@@ -591,223 +965,167 @@ elif st.session_state.page == "analysis":
 
         with analysis_col:
 
-            with st.spinner("Analyzing room condition..."):
+            if mode == "auto_clean":
 
-                try:
+                with st.spinner("Analyzing room condition..."):
 
-                    condition, condition_confidence = (
-                        predict_room_condition(image)
-                    )
+                    try:
 
-                    st.markdown(
-                        '<div class="result-label">ROOM CONDITION</div>',
-                        unsafe_allow_html=True
-                    )
-
-                    if condition == "Messy":
-
-                        st.warning(
-                            f"Messy · {condition_confidence}% model score"
+                        condition, condition_confidence = (
+                            predict_room_condition(image)
                         )
 
-                        st.write(
-                            "Your room may benefit from a little organization."
+                        st.markdown(
+                            '<div class="result-label">ROOM CONDITION</div>',
+                            unsafe_allow_html=True
                         )
 
-                        tips = [
-                            "Arrange scattered items in their proper places.",
-                            "Keep floors and walking areas clear.",
-                            "Organize shelves and storage spaces.",
-                            "Put loose belongings neatly in their usual places."
-                        ]
+                        if condition == "Messy":
 
-                    elif condition == "Clean":
-
-                        st.success(
-                            f"Clean · {condition_confidence}% model score"
-                        )
-
-                        st.write(
-                            "Your room appears organized. Keep it tidy "
-                            "with small daily organization habits."
-                        )
-
-                        tips = [
-                            "Keep frequently used items in their usual places.",
-                            "Keep floors and walking areas clear.",
-                            "Straighten bedding and cushions when needed.",
-                            "Return loose belongings after use."
-                        ]
-
-                    else:
-
-                        st.info(
-                            "Uncertain · Try a clearer, well-lit room photo."
-                        )
-
-                        tips = [
-                            "Try another photo showing more of the room "
-                            "in good lighting."
-                        ]
-
-                    st.markdown("#### Smart suggestions")
-
-                    for tip in tips:
-                        st.write(f"• {tip}")
-
-                    st.caption(
-                        "AI results are estimates and may vary with lighting, "
-                        "image quality and training examples."
-                    )
-
-                except Exception as error:
-
-                    st.error("Room analysis could not be completed.")
-                    st.exception(error)
-
-        render_html("""
-        <div class="soft-panel">
-            <div class="result-label">SAME ROOM, BETTER LOOK</div>
-        </div>
-        """)
-
-        st.subheader("AI clean-up preview")
-
-        st.write(
-            "Generate a tidier version of this photo. SmartRoom AI will "
-            "try to preserve the original room, furniture, colours and layout."
-        )
-
-        if st.button(
-            "✨ Clean & Organize My Room",
-            key=f"redesign_{index}",
-            type="primary"
-        ):
-
-            try:
-
-                worker_url = st.secrets["WORKER_URL"]
-                app_secret = st.secrets["APP_SECRET"]
-
-                resized_image = image.copy().convert("RGB")
-                resized_image.thumbnail((500, 500))
-
-                image_buffer = io.BytesIO()
-
-                resized_image.save(
-                    image_buffer,
-                    format="JPEG",
-                    quality=85
-                )
-
-                image_bytes = image_buffer.getvalue()
-
-                with st.spinner(
-                    "AI is preparing your room clean-up preview. "
-                    "This may take a little while..."
-                ):
-
-                    response = requests.post(
-                        worker_url,
-                        headers={
-                            "x-app-key": app_secret
-                        },
-                        files={
-                            "image": (
-                                "room.jpg",
-                                image_bytes,
-                                "image/jpeg"
-                            )
-                        },
-                        data={
-                            "room_type": room_type
-                        },
-                        timeout=180
-                    )
-
-                if response.status_code != 200:
-
-                    st.error(
-                        "AI clean-up service returned an error."
-                    )
-
-                    st.code(response.text[:1000])
-
-                else:
-
-                    result = response.json()
-
-                    if result.get("success") and result.get("image"):
-
-                        image_data = result["image"]
-
-                        if image_data.startswith("data:"):
-                            image_data = image_data.split(",", 1)[1]
-
-                        redesigned_image = base64.b64decode(image_data)
-
-                        st.success(
-                            "Your room clean-up preview is ready."
-                        )
-
-                        before, after = st.columns(2, gap="medium")
-
-                        with before:
-
-                            st.markdown("**BEFORE · ORIGINAL ROOM**")
-
-                            st.image(
-                                image,
-                                use_container_width=True
+                            st.warning(
+                                f"Messy · {condition_confidence}% model score"
                             )
 
-                        with after:
-
-                            st.markdown("**AFTER · CLEAN-UP PREVIEW**")
-
-                            st.image(
-                                redesigned_image,
-                                use_container_width=True
+                            st.write(
+                                "Your room may benefit from a little organization."
                             )
 
-                        st.download_button(
-                            "↓ Download clean room image",
-                            data=redesigned_image,
-                            file_name="SmartRoom_AI_Clean_Room.png",
-                            mime="image/png",
-                            key=f"download_{index}"
-                        )
+                            tips = [
+                                "Arrange scattered items in their proper places.",
+                                "Keep floors and walking areas clear.",
+                                "Organize shelves and storage spaces.",
+                                "Put loose belongings in their usual places."
+                            ]
+
+                        elif condition == "Clean":
+
+                            st.success(
+                                f"Clean · {condition_confidence}% model score"
+                            )
+
+                            st.write(
+                                "Your room appears organized. Keep it tidy "
+                                "with small daily organization habits."
+                            )
+
+                            tips = [
+                                "Keep frequently used items in their usual places.",
+                                "Keep floors and walking areas clear.",
+                                "Straighten bedding and cushions when needed.",
+                                "Return loose belongings after use."
+                            ]
+
+                        else:
+
+                            st.info(
+                                "Uncertain · Try a clearer, well-lit room photo."
+                            )
+
+                            tips = [
+                                "Try another photo showing more of the room "
+                                "in good lighting."
+                            ]
+
+                        st.markdown("#### Smart suggestions")
+
+                        for tip in tips:
+                            st.write(f"• {tip}")
 
                         st.caption(
-                            "AI-generated previews may still make small "
-                            "visual changes. Compare with your original photo."
+                            "AI results are estimates and may vary with "
+                            "lighting, image quality and training examples."
                         )
 
-                    else:
+                    except Exception as error:
+
+                        st.error("Room analysis could not be completed.")
+                        st.caption(str(error))
+
+                st.markdown("### AI clean-up preview")
+
+                st.write(
+                    "Generate a tidier version of your room photo."
+                )
+
+                if st.button(
+                    "✨ Clean & Organize My Room",
+                    key=f"clean_{index}",
+                    type="primary"
+                ):
+
+                    try:
+                        generate_room_image(
+                            image,
+                            "auto_clean",
+                            index
+                        )
+
+                    except requests.RequestException as error:
 
                         st.error(
-                            result.get(
-                                "error",
-                                "Image generation was unsuccessful."
-                            )
+                            "Could not connect to the AI clean-up service."
                         )
 
-            except requests.RequestException as error:
+                        st.caption(str(error))
 
-                st.error(
-                    "Could not connect to the AI clean-up service."
+                    except Exception as error:
+
+                        st.error(
+                            "Clean-up preview could not be completed. "
+                            "Check the service settings."
+                        )
+
+                        st.caption(str(error))
+
+            else:
+
+                st.markdown("### Your selected design")
+
+                st.write(
+                    f"**Style:** {st.session_state.design_style}"
                 )
 
-                st.caption(str(error))
-
-            except Exception as error:
-
-                st.error(
-                    "Clean-up preview could not be completed. "
-                    "Check the service settings."
+                st.write(
+                    f"**Colour:** {st.session_state.design_color}"
                 )
 
-                st.caption(str(error))
+                st.write(
+                    f"**Lighting:** {st.session_state.design_lighting}"
+                )
+
+                st.write(
+                    f"**Changes:** {st.session_state.design_permission}"
+                )
+
+                if st.button(
+                    "🎨 Generate My Custom Design",
+                    key=f"custom_{index}",
+                    type="primary"
+                ):
+
+                    try:
+                        generate_room_image(
+                            image,
+                            "custom_design",
+                            index
+                        )
+
+                    except requests.RequestException as error:
+
+                        st.error(
+                            "Could not connect to the AI design service."
+                        )
+
+                        st.caption(str(error))
+
+                    except Exception as error:
+
+                        st.error(
+                            "Custom design could not be completed. "
+                            "Check the service settings."
+                        )
+
+                        st.caption(str(error))
 
     st.markdown("---")
 
@@ -820,7 +1138,7 @@ elif st.session_state.page == "analysis":
 
     with right:
 
-        if st.button("⌂ Back to home"):
-            go("home")
+        if st.button("⌂ Back to experiences"):
+            go("modes")
 
     footer()
