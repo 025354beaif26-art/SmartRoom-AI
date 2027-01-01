@@ -1,3 +1,4 @@
+
 import streamlit as st
 import requests
 import io
@@ -6,20 +7,20 @@ import textwrap
 from PIL import Image
 from ai_engine import predict_room_condition
 
-# =========================================================
-# SMARTROOM AI - SAME ROOM, BETTER LOOK
-# =========================================================
+# =====================================================
+# SMARTROOM AI
+# =====================================================
 
 st.set_page_config(
-    page_title="SmartRoom AI | Room Organizer",
-    page_icon="🏠",
+    page_title="SmartRoom AI | Your Space, Your Style",
+    page_icon="🏡",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# =========================================================
+# =====================================================
 # SESSION STATE
-# =========================================================
+# =====================================================
 
 DEFAULTS = {
     "page": "home",
@@ -32,30 +33,30 @@ for key, value in DEFAULTS.items():
         st.session_state[key] = value
 
 
-# =========================================================
-# HTML RENDERING HELPER
-# =========================================================
+def go(page):
+    st.session_state.page = page
+    st.rerun()
+
 
 def render_html(content):
     st.html(textwrap.dedent(content).strip())
 
 
-# =========================================================
-# WEBSITE STYLING
-# =========================================================
+# =====================================================
+# WEBSITE DESIGN
+# =====================================================
 
 render_html("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
 :root {
-    --ink: #20231f;
-    --muted: #6d7169;
-    --cream: #f6f4ee;
+    --cream: #f7f5ef;
     --paper: #fffefa;
     --sage: #74816d;
-    --sage-dark: #52634f;
-    --line: #e8e5dc;
+    --dark: #283027;
+    --muted: #777b70;
+    --line: #e7e4da;
 }
 
 html, body, [class*="css"] {
@@ -63,23 +64,23 @@ html, body, [class*="css"] {
 }
 
 .stApp {
-    background: #f6f4ee;
-    color: var(--ink);
+    background: var(--cream);
+    color: var(--dark);
 }
 
 [data-testid="stHeader"] {
-    background: rgba(246,244,238,0.92);
+    background: rgba(247,245,239,0.95);
 }
 
 .block-container {
-    max-width: 1180px;
+    max-width: 1200px;
     padding-top: 1.5rem;
     padding-bottom: 4rem;
 }
 
 h1, h2, h3 {
-    color: #20231f;
-    letter-spacing: -0.03em;
+    color: var(--dark);
+    letter-spacing: -0.035em;
 }
 
 h1 {
@@ -87,133 +88,142 @@ h1 {
 }
 
 p, label {
-    color: #454a42;
+    color: #555b51;
 }
 
 .brand {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     font-weight: 800;
-    letter-spacing: -0.04em;
-    color: #20231f;
+    color: var(--dark);
+    letter-spacing: -0.05em;
 }
 
 .brand span {
-    color: #74816d;
+    color: var(--sage);
 }
 
-.topline {
+.navbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.3rem 0 1.15rem 0;
-    border-bottom: 1px solid #e8e5dc;
-    margin-bottom: 2rem;
+    padding: 0.5rem 0 1.2rem;
+    margin-bottom: 1.8rem;
+    border-bottom: 1px solid var(--line);
 }
 
-.navhint {
-    color: #777c73;
+.nav-links {
+    color: #687064;
     font-size: 0.88rem;
+    font-weight: 600;
 }
 
 .hero {
-    background: linear-gradient(115deg, #e8e9df 0%, #f0eee5 54%, #e5e8df 100%);
-    border: 1px solid #e1e2d8;
-    border-radius: 28px;
-    padding: clamp(2rem, 5vw, 4.5rem);
-    min-height: 350px;
+    min-height: 440px;
+    border-radius: 26px;
+    overflow: hidden;
+    padding: clamp(2rem, 5vw, 4rem);
     display: flex;
     flex-direction: column;
     justify-content: center;
+    background:
+    linear-gradient(90deg,
+        rgba(24,32,25,0.82) 0%,
+        rgba(24,32,25,0.55) 48%,
+        rgba(24,32,25,0.05) 100%),
+    url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85")
+    center/cover;
     margin-bottom: 1.5rem;
+}
+
+.hero-tag {
+    color: #e2e9d9;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.17em;
+    margin-bottom: 1.2rem;
 }
 
 .hero-title {
     font-family: 'Playfair Display', serif;
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    color: #fffefa;
+    font-size: clamp(2.7rem, 6vw, 5rem);
     line-height: 1.08;
+    max-width: 650px;
     letter-spacing: -0.045em;
-    color: #20231f;
-    max-width: 760px;
-    margin: 0 0 1rem 0;
+    margin-bottom: 1rem;
 }
 
 .hero-copy {
-    color: #60675d;
-    font-size: 1.08rem;
-    max-width: 610px;
+    color: #f0f0e9;
+    font-size: 1.03rem;
     line-height: 1.7;
-}
-
-.pill {
-    display: inline-block;
-    border: 1px solid #d5d9ce;
-    background: #f9faf5;
-    border-radius: 999px;
-    padding: 0.42rem 0.8rem;
-    color: #53634e;
-    font-size: 0.78rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    width: fit-content;
+    max-width: 510px;
 }
 
 .section-kicker {
-    color: #74816d;
+    color: var(--sage);
     font-size: 0.75rem;
     font-weight: 800;
-    text-transform: uppercase;
     letter-spacing: 0.15em;
+    text-transform: uppercase;
 }
 
-.feature-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-top: 15px;
+.section-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    color: var(--dark);
+    margin: 0.5rem 0;
+}
+
+.section-copy {
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.2rem;
 }
 
 .feature-card {
-    background: #fffefa;
-    border: 1px solid #e8e5dc;
+    background: var(--paper);
+    border: 1px solid var(--line);
     border-radius: 18px;
-    padding: 1.25rem;
-    min-height: 145px;
+    padding: 1.3rem;
+    min-height: 160px;
 }
 
 .feature-icon {
-    font-size: 1.6rem;
-    margin-bottom: 0.55rem;
+    font-size: 1.7rem;
+    margin-bottom: 0.7rem;
 }
 
 .feature-title {
     font-weight: 800;
-    color: #252a23;
-    margin-bottom: 0.35rem;
+    font-size: 1rem;
+    color: var(--dark);
+    margin-bottom: 0.4rem;
 }
 
 .feature-copy {
-    color: #73786f;
-    font-size: 0.9rem;
-    line-height: 1.55;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
 }
 
 .soft-panel {
-    background: #fffefa;
-    border: 1px solid #e8e5dc;
+    background: var(--paper);
+    border: 1px solid var(--line);
     border-radius: 20px;
     padding: 1.4rem;
 }
 
 .result-label {
-    color: #74816d;
+    color: var(--sage);
     font-size: 0.76rem;
     font-weight: 800;
-    text-transform: uppercase;
     letter-spacing: 0.12em;
+    text-transform: uppercase;
 }
 
 .footer {
-    border-top: 1px solid #e8e5dc;
+    border-top: 1px solid var(--line);
     margin-top: 3rem;
     padding-top: 1.2rem;
     color: #858980;
@@ -227,19 +237,19 @@ div.stDownloadButton > button {
     background: #65745f;
     color: white;
     font-weight: 700;
-    padding: 0.58rem 1.25rem;
+    padding: 0.6rem 1.3rem;
     min-height: 2.7rem;
 }
 
 div.stButton > button:hover,
 div.stDownloadButton > button:hover {
-    border-color: #52634f;
     background: #52634f;
+    border-color: #52634f;
     color: white;
 }
 
 div[data-testid="stFileUploader"] {
-    background: #fffefa;
+    background: var(--paper);
     border: 1px dashed #c9cec1;
     border-radius: 16px;
     padding: 0.7rem;
@@ -250,46 +260,38 @@ div[data-testid="stSelectbox"] > div > div {
 }
 
 [data-testid="stImage"] img {
-    border-radius: 14px;
+    border-radius: 15px;
 }
 
 .stAlert {
     border-radius: 14px;
 }
 
-@media (max-width: 700px) {
+@media(max-width:700px) {
     .block-container {
         padding-left: 1rem;
         padding-right: 1rem;
     }
 
     .hero {
-        border-radius: 20px;
-        min-height: 300px;
-    }
-
-    .feature-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .navhint {
-        font-size: 0.7rem;
+        min-height: 360px;
+        border-radius: 18px;
     }
 }
 </style>
 """)
 
 
-# =========================================================
+# =====================================================
 # HEADER AND FOOTER
-# =========================================================
+# =====================================================
 
 def header(active="Home"):
     render_html(f"""
-    <div class="topline">
-        <div class="brand">🏠 <span>SmartRoom</span> AI</div>
-        <div class="navhint">
-            Same Room, Better Look · {active}
+    <div class="navbar">
+        <div class="brand">🏡 SmartRoom <span>AI</span></div>
+        <div class="nav-links">
+            ANALYZE · ORGANIZE · REFRESH
         </div>
     </div>
     """)
@@ -298,22 +300,17 @@ def header(active="Home"):
 def footer():
     render_html("""
     <div class="footer">
-        <b>SmartRoom AI</b> · Analyze. Organize. Refresh.
+        <b>SmartRoom AI</b> · Your Room, Your Rules.
         <span style="float:right">
-            Same room. Cleaner space.
+            Same room. Better look.
         </span>
     </div>
     """)
 
 
-def go(page):
-    st.session_state.page = page
-    st.rerun()
-
-
-# =========================================================
-# HOME PAGE
-# =========================================================
+# =====================================================
+# HOMEPAGE
+# =====================================================
 
 if st.session_state.page == "home":
 
@@ -321,57 +318,105 @@ if st.session_state.page == "home":
 
     render_html("""
     <div class="hero">
-        <div class="pill">✨ AI-POWERED ROOM ORGANIZER</div>
+        <div class="hero-tag">AI-POWERED INTERIOR & ROOM ORGANIZER</div>
+
         <div class="hero-title">
-            Same Room.<br>
-            Better Look.
+            Your Space.<br>
+            Your Style.
         </div>
+
         <div class="hero-copy">
-            Let SmartRoom AI analyze your room and create a cleaner,
-            more organized version while keeping your original room,
-            furniture and layout.
+            Discover a smarter way to organize and refresh your room.
+            Analyze your space, get helpful suggestions and explore
+            beautiful room design possibilities.
         </div>
     </div>
     """)
 
-    if st.button("✨ Start Organizing →", type="primary"):
+    if st.button("✨ Start Designing →", type="primary"):
         go("select")
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(" ")
 
     render_html("""
-    <div class="section-kicker">YOUR SMART ROOM STUDIO</div>
+    <div class="section-kicker">FIND YOUR INSPIRATION</div>
+    <div class="section-heading">Explore Your Space</div>
+    <div class="section-copy">
+        Every room has the potential to feel more organized and beautiful.
+    </div>
+    """)
+
+    col1, col2, col3 = st.columns(3, gap="medium")
+
+    with col1:
+        st.image(
+            "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80",
+            use_container_width=True
+        )
+        st.markdown("**Bedroom**")
+        st.caption("Create a calm and comfortable space.")
+
+    with col2:
+        st.image(
+            "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80",
+            use_container_width=True
+        )
+        st.markdown("**Living Room**")
+        st.caption("Make your living space feel welcoming.")
+
+    with col3:
+        st.image(
+            "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=800&q=80",
+            use_container_width=True
+        )
+        st.markdown("**Study & Office**")
+        st.caption("Build a neat and inspiring workspace.")
+
+    st.markdown("---")
+
+    render_html("""
+    <div class="section-kicker">WHAT SMARTROOM AI DOES</div>
+    <div class="section-heading">A smarter room experience</div>
+
     <div class="feature-grid">
         <div class="feature-card">
             <div class="feature-icon">🧠</div>
             <div class="feature-title">AI Room Analysis</div>
             <div class="feature-copy">
-                Check whether your room appears clean or messy.
+                Analyze your room and identify its current condition.
             </div>
         </div>
+
         <div class="feature-card">
             <div class="feature-icon">💡</div>
             <div class="feature-title">Smart Suggestions</div>
             <div class="feature-copy">
-                Get simple ideas to organize your space.
+                Get practical ideas to organize your existing space.
             </div>
         </div>
+
         <div class="feature-card">
-            <div class="feature-icon">🧹</div>
+            <div class="feature-icon">✨</div>
             <div class="feature-title">AI Clean-up Preview</div>
             <div class="feature-copy">
-                See a tidier version while keeping the same room layout.
+                Preview a cleaner version while trying to preserve
+                your original room.
             </div>
         </div>
     </div>
     """)
 
+    st.markdown(" ")
+
+    if st.button("Explore SmartRoom AI →"):
+        go("select")
+
     footer()
 
 
-# =========================================================
+# =====================================================
 # ROOM SELECTION
-# =========================================================
+# =====================================================
 
 elif st.session_state.page == "select":
 
@@ -383,7 +428,7 @@ elif st.session_state.page == "select":
     )
 
     st.title("Which room would you like to organize?")
-    st.write("Choose the room or space you want SmartRoom AI to analyze.")
+    st.write("Choose the room you want SmartRoom AI to analyze.")
 
     room_options = [
         "Bedroom", "Living Room", "Kitchen", "Classroom",
@@ -392,7 +437,10 @@ elif st.session_state.page == "select":
     ]
 
     current = st.session_state.selected_room
-    default_index = room_options.index(current) if current in room_options else 0
+    default_index = (
+        room_options.index(current)
+        if current in room_options else 0
+    )
 
     room = st.selectbox(
         "Select your room type",
@@ -401,7 +449,7 @@ elif st.session_state.page == "select":
     )
 
     if room == "Other":
-        room = st.text_input("Enter your space type", value="")
+        room = st.text_input("Enter your space type")
 
     left, right = st.columns([1, 5])
 
@@ -420,9 +468,9 @@ elif st.session_state.page == "select":
     footer()
 
 
-# =========================================================
+# =====================================================
 # IMAGE UPLOAD
-# =========================================================
+# =====================================================
 
 elif st.session_state.page == "upload":
 
@@ -437,15 +485,14 @@ elif st.session_state.page == "upload":
     st.write(f"Selected space: **{st.session_state.selected_room}**")
 
     st.info(
-        "For the clearest analysis, use a well-lit photo where most "
-        "of the room is visible."
+        "For the clearest analysis, use a well-lit photo "
+        "where most of the room is visible."
     )
 
     uploaded_images = st.file_uploader(
         "Choose one or more room pictures",
         type=["jpg", "jpeg", "png"],
-        accept_multiple_files=True,
-        help="Supported formats: JPG, JPEG and PNG."
+        accept_multiple_files=True
     )
 
     if uploaded_images:
@@ -453,7 +500,11 @@ elif st.session_state.page == "upload":
 
         for i, img in enumerate(uploaded_images):
             with preview_cols[i % len(preview_cols)]:
-                st.image(img, caption=img.name, use_container_width=True)
+                st.image(
+                    img,
+                    caption=img.name,
+                    use_container_width=True
+                )
 
     st.markdown("#### Or take a picture")
     camera_image = st.camera_input("Use your camera")
@@ -477,7 +528,7 @@ elif st.session_state.page == "upload":
                     )
                 except Exception:
                     st.warning(
-                        f"Could not read {img.name}. Please try another image."
+                        f"Could not read {img.name}. Try another image."
                     )
 
             if camera_image:
@@ -492,7 +543,9 @@ elif st.session_state.page == "upload":
                     st.warning("Could not read the camera picture.")
 
             if not images_to_analyze:
-                st.warning("Please upload or capture at least one room picture.")
+                st.warning(
+                    "Please upload or capture at least one room picture."
+                )
             else:
                 st.session_state.images_to_analyze = images_to_analyze
                 go("analysis")
@@ -500,9 +553,9 @@ elif st.session_state.page == "upload":
     footer()
 
 
-# =========================================================
-# ANALYSIS AND AI CLEAN-UP PREVIEW
-# =========================================================
+# =====================================================
+# ANALYSIS AND AI CLEAN-UP
+# =====================================================
 
 elif st.session_state.page == "analysis":
 
@@ -514,6 +567,7 @@ elif st.session_state.page == "analysis":
     )
 
     st.title("Your room analysis")
+
     room_type = st.session_state.selected_room
     st.write(f"Space selected: **{room_type}**")
 
@@ -529,7 +583,10 @@ elif st.session_state.page == "analysis":
         st.markdown("---")
         st.subheader(f"Room photo {index + 1}: {image_name}")
 
-        image_col, analysis_col = st.columns([1.05, 0.95], gap="large")
+        image_col, analysis_col = st.columns(
+            [1.05, 0.95],
+            gap="large"
+        )
 
         with image_col:
             st.image(
@@ -539,9 +596,13 @@ elif st.session_state.page == "analysis":
             )
 
         with analysis_col:
+
             with st.spinner("Analyzing room condition..."):
+
                 try:
-                    condition, condition_confidence = predict_room_condition(image)
+                    condition, condition_confidence = (
+                        predict_room_condition(image)
+                    )
 
                     st.markdown(
                         '<div class="result-label">ROOM CONDITION</div>',
@@ -549,12 +610,15 @@ elif st.session_state.page == "analysis":
                     )
 
                     if condition == "Messy":
+
                         st.warning(
                             f"Messy · {condition_confidence}% model score"
                         )
+
                         st.write(
                             "Your room may benefit from a little organization."
                         )
+
                         tips = [
                             "Arrange scattered items in their proper places.",
                             "Keep floors and walking areas clear.",
@@ -563,13 +627,16 @@ elif st.session_state.page == "analysis":
                         ]
 
                     elif condition == "Clean":
+
                         st.success(
                             f"Clean · {condition_confidence}% model score"
                         )
+
                         st.write(
-                            "Your room appears organized. Keep it tidy with "
-                            "small daily organization habits."
+                            "Your room appears organized. Keep it tidy "
+                            "with small daily organization habits."
                         )
+
                         tips = [
                             "Keep frequently used items in their usual places.",
                             "Keep floors and walking areas clear.",
@@ -578,20 +645,24 @@ elif st.session_state.page == "analysis":
                         ]
 
                     else:
+
                         st.info(
                             "Uncertain · Try a clearer, well-lit room photo."
                         )
+
                         tips = [
-                            "Try another photo showing more of the room in good lighting."
+                            "Try another photo showing more of the room "
+                            "in good lighting."
                         ]
 
                     st.markdown("#### Smart suggestions")
+
                     for tip in tips:
                         st.write(f"• {tip}")
 
                     st.caption(
                         "AI results are estimates and may vary with lighting, "
-                        "image quality, and the examples used to train the model."
+                        "image quality and training examples."
                     )
 
                 except Exception as error:
@@ -605,9 +676,10 @@ elif st.session_state.page == "analysis":
         """)
 
         st.subheader("AI clean-up preview")
+
         st.write(
-            "Generate a tidier version of this photo. SmartRoom AI will try "
-            "to preserve the original room, furniture, colours and layout."
+            "Generate a tidier version of this photo. SmartRoom AI will "
+            "try to preserve the original room, furniture, colours and layout."
         )
 
         if st.button(
@@ -617,6 +689,7 @@ elif st.session_state.page == "analysis":
         ):
 
             try:
+
                 worker_url = st.secrets["WORKER_URL"]
                 app_secret = st.secrets["APP_SECRET"]
 
@@ -624,17 +697,19 @@ elif st.session_state.page == "analysis":
                 resized_image.thumbnail((500, 500))
 
                 image_buffer = io.BytesIO()
+
                 resized_image.save(
                     image_buffer,
                     format="JPEG",
                     quality=85
                 )
+
                 image_bytes = image_buffer.getvalue()
 
                 with st.spinner(
-                    "AI is preparing your room clean-up preview. "
-                    "This may take a little while..."
+                    "AI is preparing your room clean-up preview..."
                 ):
+
                     response = requests.post(
                         worker_url,
                         headers={"x-app-key": app_secret},
@@ -652,13 +727,16 @@ elif st.session_state.page == "analysis":
                     )
 
                 if response.status_code != 200:
+
                     st.error("AI clean-up service returned an error.")
                     st.code(response.text[:1000])
 
                 else:
+
                     result = response.json()
 
                     if result.get("success") and result.get("image"):
+
                         image_data = result["image"]
 
                         if image_data.startswith("data:"):
@@ -666,13 +744,18 @@ elif st.session_state.page == "analysis":
 
                         redesigned_image = base64.b64decode(image_data)
 
-                        st.success("Your room clean-up preview is ready.")
+                        st.success(
+                            "Your room clean-up preview is ready."
+                        )
 
                         before, after = st.columns(2, gap="medium")
 
                         with before:
                             st.markdown("**BEFORE · ORIGINAL ROOM**")
-                            st.image(image, use_container_width=True)
+                            st.image(
+                                image,
+                                use_container_width=True
+                            )
 
                         with after:
                             st.markdown("**AFTER · CLEAN-UP PREVIEW**")
@@ -690,11 +773,12 @@ elif st.session_state.page == "analysis":
                         )
 
                         st.caption(
-                            "Note: AI-generated previews may still make small "
-                            "visual changes. Always compare with your original photo."
+                            "AI-generated previews may make small visual "
+                            "changes. Compare with your original photo."
                         )
 
                     else:
+
                         st.error(
                             result.get(
                                 "error",
@@ -703,10 +787,14 @@ elif st.session_state.page == "analysis":
                         )
 
             except requests.RequestException as error:
-                st.error("Could not connect to the AI clean-up service.")
+
+                st.error(
+                    "Could not connect to the AI clean-up service."
+                )
                 st.caption(str(error))
 
             except Exception as error:
+
                 st.error(
                     "Clean-up preview could not be completed. "
                     "Check the service settings."
