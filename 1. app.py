@@ -322,7 +322,7 @@ else:
 def header():
     render_html("""
     <div class="navbar">
-        <div class="brand">🏡 SmartRoom <span>AI</span></div>
+        <div class="brand"> SmartRoom <span>AI</span></div>
         <div class="nav-links">
             ANALYZE · ORGANIZE · REFRESH
         </div>
