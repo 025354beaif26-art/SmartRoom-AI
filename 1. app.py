@@ -9,7 +9,7 @@ from ai_engine import predict_room_condition
 
 
 # =====================================================
-# SMARTROOM AI
+# SMARTROOM AI — PAGE CONFIGURATION
 # =====================================================
 
 st.set_page_config(
@@ -141,6 +141,7 @@ div.stDownloadButton > button {
     font-weight: 700;
     padding: 0.65rem 1.35rem;
     min-height: 2.8rem;
+    transition: all .25s ease;
 }
 
 div.stButton > button:hover,
@@ -148,6 +149,7 @@ div.stDownloadButton > button:hover {
     background: #52634f;
     border-color: #52634f;
     color: white;
+    transform: translateY(-2px);
 }
 
 div[data-testid="stFileUploader"] {
@@ -192,29 +194,79 @@ div[data-testid="stSelectbox"] > div > div {
     font-size: 0.82rem;
 }
 
-.mode-card {
+/* PREMIUM MODE CARDS */
+
+.mode-photo-card {
     background: #fffefa;
-    border: 1px solid #e7e4da;
-    border-radius: 18px;
-    padding: 22px;
-    min-height: 170px;
+    border: 1px solid #e6e2d8;
+    border-radius: 20px;
+    overflow: hidden;
+    height: 100%;
+    transition: all .3s ease;
+    box-shadow: 0 3px 12px rgba(40,48,39,.025);
 }
 
-.mode-icon {
-    font-size: 30px;
+.mode-photo-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 16px 35px rgba(47,60,45,.13);
+    border-color: #87977e;
+}
+
+.mode-photo-card img {
+    width: 100%;
+    height: 245px;
+    object-fit: cover;
+    display: block;
+    transition: transform .4s ease;
+}
+
+.mode-photo-card:hover img {
+    transform: scale(1.045);
+}
+
+.mode-card-content {
+    padding: 22px;
+}
+
+.mode-number {
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #829078;
     margin-bottom: 10px;
 }
 
-.mode-title {
-    font-size: 20px;
+.mode-card-title {
+    font-size: 23px;
     font-weight: 700;
-    color: #283027;
+    color: #293329;
+    margin-bottom: 9px;
 }
 
-.mode-copy {
+.mode-card-copy {
     font-size: 14px;
-    line-height: 1.6;
-    color: #73796e;
+    line-height: 1.7;
+    color: #777d72;
+    min-height: 72px;
+}
+
+.mode-card-button-space {
+    padding: 0 18px 18px;
+}
+
+.inspiration-card {
+    background: #fffefa;
+    border: 1px solid #e7e4da;
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.inspiration-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 13px;
 }
 
 @media(max-width:700px) {
@@ -234,6 +286,14 @@ div[data-testid="stSelectbox"] > div > div {
 
     .nav-links {
         font-size: 0.65rem;
+    }
+
+    .mode-photo-card img {
+        height: 190px;
+    }
+
+    .mode-card-copy {
+        min-height: auto;
     }
 }
 </style>
@@ -349,7 +409,7 @@ def footer():
 
 
 # =====================================================
-# AI IMAGE GENERATION FUNCTION
+# AI IMAGE GENERATION
 # =====================================================
 
 def generate_room_image(image, mode, index):
@@ -361,7 +421,6 @@ def generate_room_image(image, mode, index):
     resized_image.thumbnail((500, 500))
 
     image_buffer = io.BytesIO()
-
     resized_image.save(
         image_buffer,
         format="JPEG",
@@ -390,9 +449,7 @@ def generate_room_image(image, mode, index):
 
         response = requests.post(
             worker_url,
-            headers={
-                "x-app-key": app_secret
-            },
+            headers={"x-app-key": app_secret},
             files={
                 "image": (
                     "room.jpg",
@@ -426,17 +483,11 @@ def generate_room_image(image, mode, index):
 
         with before:
             st.markdown("**BEFORE · ORIGINAL ROOM**")
-            st.image(
-                image,
-                use_container_width=True
-            )
+            st.image(image, use_container_width=True)
 
         with after:
             st.markdown("**AFTER · AI PREVIEW**")
-            st.image(
-                redesigned_image,
-                use_container_width=True
-            )
+            st.image(redesigned_image, use_container_width=True)
 
         filename = (
             "SmartRoom_AI_Clean_Room.png"
@@ -498,73 +549,111 @@ if st.session_state.page == "home":
 
 
 # =====================================================
-# MODE SELECTION
+# PREMIUM MODE SELECTION
 # =====================================================
 
 elif st.session_state.page == "modes":
 
     header()
 
-    st.markdown(
-        '<div class="section-kicker">CHOOSE YOUR EXPERIENCE</div>',
-        unsafe_allow_html=True
-    )
+    render_html("""
+    <div class="section-kicker">CHOOSE YOUR EXPERIENCE</div>
 
-    st.title("How would you like to transform your space?")
-    st.write(
-        "Choose an AI experience to get started."
-    )
+    <div style="
+        font-family:'Playfair Display',serif;
+        font-size:clamp(30px,4vw,46px);
+        font-weight:700;
+        color:#293329;
+        letter-spacing:-1.5px;
+        line-height:1.2;
+        margin:12px 0 10px;">
+        How would you like to transform your space?
+    </div>
 
-    col1, col2, col3 = st.columns(3, gap="medium")
+    <div style="
+        color:#777d72;
+        font-size:16px;
+        margin-bottom:28px;">
+        Choose an AI experience to get started.
+    </div>
+    """)
+
+    col1, col2, col3 = st.columns(3, gap="large")
 
     with col1:
+
         render_html("""
-        <div class="mode-card">
-            <div class="mode-icon">🧹</div>
-            <div class="mode-title">Auto Clean</div>
-            <div class="mode-copy">
-                Organize your room while trying to preserve
-                its original layout and furniture.
+        <div class="mode-photo-card">
+            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=90">
+            <div class="mode-card-content">
+                <div class="mode-number">01 · ORGANIZE</div>
+                <div class="mode-card-title">Auto Clean</div>
+                <div class="mode-card-copy">
+                    Organize your room while trying to preserve
+                    its original layout and furniture.
+                </div>
             </div>
         </div>
         """)
 
-        if st.button("Choose Auto Clean →", key="auto_mode"):
+        if st.button(
+            "Choose Auto Clean →",
+            key="auto_mode",
+            use_container_width=True
+        ):
             st.session_state.mode = "auto_clean"
             go("select")
 
     with col2:
+
         render_html("""
-        <div class="mode-card">
-            <div class="mode-icon">🎨</div>
-            <div class="mode-title">Custom Design</div>
-            <div class="mode-copy">
-                Select a style, colours, lighting and
-                decide how much you want to change.
+        <div class="mode-photo-card">
+            <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=90">
+            <div class="mode-card-content">
+                <div class="mode-number">02 · PERSONALIZE</div>
+                <div class="mode-card-title">Custom Design</div>
+                <div class="mode-card-copy">
+                    Select a style, colours and lighting, and
+                    decide how much you want to change.
+                </div>
             </div>
         </div>
         """)
 
-        if st.button("Choose Custom Design →", key="custom_mode"):
+        if st.button(
+            "Choose Custom Design →",
+            key="custom_mode",
+            use_container_width=True
+        ):
             st.session_state.mode = "custom_design"
             go("select")
 
     with col3:
+
         render_html("""
-        <div class="mode-card">
-            <div class="mode-icon">✨</div>
-            <div class="mode-title">Explore Ideas</div>
-            <div class="mode-copy">
-                Explore interior styles and get inspiration
-                for your next room design.
+        <div class="mode-photo-card">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=90">
+            <div class="mode-card-content">
+                <div class="mode-number">03 · GET INSPIRED</div>
+                <div class="mode-card-title">Explore Ideas</div>
+                <div class="mode-card-copy">
+                    Explore beautiful interior styles and get
+                    inspiration for your next room design.
+                </div>
             </div>
         </div>
         """)
 
-        if st.button("Explore Ideas →", key="explore_mode"):
+        if st.button(
+            "Explore Ideas →",
+            key="explore_mode",
+            use_container_width=True
+        ):
             go("explore")
 
-    if st.button("← Home"):
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    if st.button("← Home", key="modes_home"):
         go("home")
 
     footer()
@@ -584,6 +673,7 @@ elif st.session_state.page == "explore":
     )
 
     st.title("Explore beautiful room styles")
+
     st.write(
         "Discover different interior styles and choose one "
         "as inspiration for your own room."
@@ -626,17 +716,32 @@ elif st.session_state.page == "explore":
 
         columns = st.columns(2, gap="large")
 
-        for column, idea in zip(columns, ideas[start:start + 2]):
+        for column, idea in zip(
+            columns,
+            ideas[start:start + 2]
+        ):
 
             with column:
 
-                st.image(
-                    idea["image"],
-                    use_container_width=True
-                )
-
-                st.subheader(idea["name"])
-                st.write(idea["description"])
+                render_html(f"""
+                <div class="inspiration-card">
+                    <img src="{idea['image']}">
+                    <div style="
+                        font-size:23px;
+                        font-weight:700;
+                        color:#293329;
+                        margin-top:14px;">
+                        {idea['name']}
+                    </div>
+                    <div style="
+                        color:#777d72;
+                        font-size:14px;
+                        line-height:1.6;
+                        margin-top:6px;">
+                        {idea['description']}
+                    </div>
+                </div>
+                """)
 
                 if st.button(
                     f"Use {idea['name']} style →",
@@ -666,6 +771,7 @@ elif st.session_state.page == "select":
     )
 
     st.title("Which room would you like to design?")
+
     st.write(
         f"Selected experience: **{st.session_state.mode.replace('_', ' ').title()}**"
     )
@@ -751,7 +857,9 @@ elif st.session_state.page == "upload":
 
     if uploaded_images:
 
-        preview_cols = st.columns(min(3, len(uploaded_images)))
+        preview_cols = st.columns(
+            min(3, len(uploaded_images))
+        )
 
         for i, img in enumerate(uploaded_images):
 
@@ -845,6 +953,7 @@ elif st.session_state.page == "analysis":
     if mode == "auto_clean":
 
         st.subheader("Auto Clean")
+
         st.write(
             "AI will analyze your room and prepare a tidier preview, "
             "while trying to preserve the original room layout."
@@ -853,6 +962,7 @@ elif st.session_state.page == "analysis":
     else:
 
         st.subheader("Custom Design")
+
         st.write(
             "Choose your preferred design settings before generating "
             "your personalized room preview."
@@ -925,7 +1035,10 @@ elif st.session_state.page == "analysis":
         st.session_state.design_instructions = st.text_area(
             "Your own instructions (optional)",
             value=st.session_state.design_instructions,
-            placeholder="Example: Make my bedroom cozy with soft lighting and beautiful decor."
+            placeholder=(
+                "Example: Make my bedroom cozy with soft lighting "
+                "and beautiful decor."
+            )
         )
 
         st.info(
@@ -948,7 +1061,9 @@ elif st.session_state.page == "analysis":
 
         st.markdown("---")
 
-        st.subheader(f"Room photo {index + 1}: {image_name}")
+        st.subheader(
+            f"Room photo {index + 1}: {image_name}"
+        )
 
         image_col, analysis_col = st.columns(
             [1.05, 0.95],
@@ -1038,7 +1153,10 @@ elif st.session_state.page == "analysis":
 
                     except Exception as error:
 
-                        st.error("Room analysis could not be completed.")
+                        st.error(
+                            "Room analysis could not be completed."
+                        )
+
                         st.caption(str(error))
 
                 st.markdown("### AI clean-up preview")
@@ -1054,6 +1172,7 @@ elif st.session_state.page == "analysis":
                 ):
 
                     try:
+
                         generate_room_image(
                             image,
                             "auto_clean",
@@ -1104,6 +1223,7 @@ elif st.session_state.page == "analysis":
                 ):
 
                     try:
+
                         generate_room_image(
                             image,
                             "custom_design",
@@ -1132,12 +1252,10 @@ elif st.session_state.page == "analysis":
     left, right = st.columns(2)
 
     with left:
-
         if st.button("＋ Upload more photos"):
             go("upload")
 
     with right:
-
         if st.button("⌂ Back to experiences"):
             go("modes")
 
