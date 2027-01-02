@@ -6,9 +6,10 @@ import base64
 from PIL import Image
 from ai_engine import predict_room_condition
 
-# =====================================================
-# SMARTROOM AI - COMPLETE APPLICATION
-# =====================================================
+
+# =========================================================
+# SMARTROOM AI - PAGE CONFIGURATION
+# =========================================================
 
 st.set_page_config(
     page_title="SmartRoom AI | Your Space, Your Style",
@@ -17,7 +18,10 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# ---------------- SESSION STATE ----------------
+
+# =========================================================
+# SESSION STATE
+# =========================================================
 
 defaults = {
     "page": "home",
@@ -38,10 +42,13 @@ for key, value in defaults.items():
         st.session_state[key] = value
 
 
-# ---------------- CSS DESIGN ----------------
+# =========================================================
+# DESIGN CSS
+# =========================================================
 
 st.markdown("""
 <style>
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
 html, body, [class*="css"] {
@@ -49,8 +56,8 @@ html, body, [class*="css"] {
 }
 
 .stApp {
-    background: #f5f3ed;
-    color: #29382f;
+    background: #f5f4ef;
+    color: #28352e;
 }
 
 #MainMenu, footer, header {
@@ -58,240 +65,255 @@ html, body, [class*="css"] {
 }
 
 .block-container {
-    padding-top: 1.4rem;
-    padding-bottom: 3rem;
     max-width: 1250px;
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
 }
 
-.brand {
+h1, h2, h3 {
     font-family: 'Playfair Display', serif;
-    font-size: 27px;
-    font-weight: 700;
-    color: #29382f;
+    color: #26372d;
 }
 
-.nav-text {
-    text-align: right;
-    color: #65766b;
-    font-size: 12px;
+p {
+    color: #647168;
+}
+
+button[kind="primary"] {
+    background: #637d68 !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 0.55rem 1.3rem !important;
+}
+
+button[kind="secondary"] {
+    border: 1px solid #9aab9a !important;
+    color: #405b47 !important;
+    border-radius: 10px !important;
+}
+
+.stButton button {
+    border-radius: 10px;
+    font-weight: 600;
+    min-height: 42px;
+}
+
+div[data-testid="stFileUploader"] {
+    background: white;
+    border: 1px dashed #9aaa9a;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+div[data-testid="stCameraInput"] {
+    border-radius: 14px;
+}
+
+div[data-testid="stSelectbox"] label,
+div[data-testid="stTextInput"] label,
+div[data-testid="stTextArea"] label {
+    color: #405b47;
+    font-weight: 600;
+}
+
+div[data-testid="stImage"] img {
+    border-radius: 14px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e4e6df;
+    border-radius: 16px;
+    padding: 22px;
+    min-height: 150px;
+    box-shadow: 0 4px 16px rgba(40, 55, 45, 0.04);
+}
+
+.room-card {
+    background: white;
+    border: 1px solid #e0e5dc;
+    border-radius: 13px;
+    padding: 17px 12px;
+    text-align: center;
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #34483a;
+    font-weight: 600;
+}
+
+.section-label {
+    color: #718575;
     letter-spacing: 2px;
-    padding-top: 12px;
+    font-size: 12px;
+    font-weight: 700;
 }
 
-.page-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 42px;
-    text-align: center;
-    color: #29382f;
-    margin-top: 20px;
-    margin-bottom: 8px;
-}
-
-.page-subtitle {
-    text-align: center;
-    color: #778078;
-    font-size: 15px;
-    margin-bottom: 32px;
-}
-
-.home-screen {
-    min-height: 83vh;
+.hero {
+    min-height: 78vh;
     border-radius: 22px;
-    background-image:
-      linear-gradient(90deg, rgba(15,25,20,.75), rgba(15,25,20,.15)),
-      url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2200&q=90");
+    background:
+        linear-gradient(90deg,
+        rgba(18, 29, 23, 0.75),
+        rgba(18, 29, 23, 0.30)),
+        url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2200&q=90");
     background-size: cover;
     background-position: center;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 65px;
+    padding: 7%;
     color: white;
 }
 
-.home-screen h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 64px;
-    line-height: 1.15;
-    max-width: 650px;
-    color: white;
+.hero h1 {
+    color: white !important;
+    font-size: clamp(42px, 6vw, 76px);
+    line-height: 1.12;
+    max-width: 700px;
 }
 
-.home-screen p {
-    color: #f0f0eb;
+.hero p {
+    color: #f0f0e9 !important;
     font-size: 17px;
-    max-width: 520px;
-    line-height: 1.8;
+    max-width: 550px;
+    line-height: 1.7;
 }
 
-.mode-card, .room-card {
-    background: white;
-    border: 1px solid #e7e5dc;
-    border-radius: 17px;
-    overflow: hidden;
-    margin-bottom: 8px;
-    transition: .25s ease;
+.hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 65px;
+    color: white;
 }
 
-.mode-card:hover, .room-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 30px rgba(37,54,43,.12);
+.hero-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    font-weight: 700;
 }
 
-.mode-card img, .room-card img {
+.hero-tagline {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: white;
+}
+
+.mode-image {
     width: 100%;
     height: 190px;
     object-fit: cover;
+    border-radius: 13px;
 }
 
-.card-content {
-    padding: 17px;
-}
-
-.card-content h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 21px;
-    color: #293a30;
-    margin: 0 0 7px 0;
-}
-
-.card-content p {
-    color: #778078;
-    font-size: 13px;
-    min-height: 42px;
-    line-height: 1.5;
-}
-
-.selected-room {
-    border: 2px solid #758b72;
-    box-shadow: 0 0 0 3px rgba(117,139,114,.12);
-}
-
-.section-box {
-    background: white;
-    border: 1px solid #e7e5dc;
-    padding: 22px;
-    border-radius: 15px;
-    margin: 15px 0;
-}
-
-.result-box {
-    background: #e9eee7;
-    padding: 17px;
-    border-radius: 12px;
-    color: #304637;
-    margin: 12px 0;
-}
-
-div.stButton > button {
-    background: #536b58;
-    color: white;
-    border: none;
-    border-radius: 9px;
-    padding: 10px 20px;
-    font-weight: 600;
+.idea-image {
     width: 100%;
-    transition: .2s;
-}
-
-div.stButton > button:hover {
-    background: #354d3b;
-    color: white;
-    border: none;
-}
-
-div[data-testid="stFileUploader"] {
-    background: white;
-    padding: 15px;
-    border: 1px dashed #aab5a7;
+    height: 210px;
+    object-fit: cover;
     border-radius: 13px;
 }
 
 .small-note {
-    color: #7b817b;
-    font-size: 12px;
-    text-align: center;
-    margin-top: 35px;
+    color: #7c887e;
+    font-size: 13px;
+}
+
+hr {
+    border-color: #e4e7df;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# ---------------- COMMON FUNCTIONS ----------------
-
-def header():
-    left, right = st.columns([1, 1])
-
-    with left:
-        st.markdown(
-            '<div class="brand">SmartRoom AI</div>',
-            unsafe_allow_html=True
-        )
-
-    with right:
-        st.markdown(
-            '<div class="nav-text">ANALYZE · ORGANIZE · REFRESH</div>',
-            unsafe_allow_html=True
-        )
-
-    st.markdown("---")
-
+# =========================================================
+# HELPER FUNCTIONS
+# =========================================================
 
 def go(page):
     st.session_state.page = page
     st.rerun()
 
 
+def header():
+    left, right = st.columns([1, 1])
+
+    with left:
+        st.markdown(
+            "<h3 style='margin-bottom:0;'>SmartRoom AI</h3>",
+            unsafe_allow_html=True
+        )
+
+    with right:
+        st.markdown(
+            "<p style='text-align:right;letter-spacing:2px;"
+            "font-size:11px;color:#718575;font-weight:700;'>"
+            "ANALYZE · ORGANIZE · REFRESH</p>",
+            unsafe_allow_html=True
+        )
+
+    st.divider()
+
+
 def page_heading(title, subtitle):
     st.markdown(
-        f'<div class="page-title">{title}</div>',
-        unsafe_allow_html=True
-    )
-    st.markdown(
-        f'<div class="page-subtitle">{subtitle}</div>',
+        f"""
+        <div style="margin:25px 0 28px 0;">
+            <div class="section-label">SMARTROOM AI</div>
+            <h1 style="font-size:38px;margin:8px 0;">{title}</h1>
+            <p style="font-size:15px;">{subtitle}</p>
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
 
 def footer():
-    st.markdown("""
-    <div class="small-note">
-        SmartRoom AI · Analyze. Organize. Refresh.<br>
-        Same room. Cleaner space.
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("---")
+    st.markdown(
+        """
+        <p style="text-align:center;font-size:12px;color:#879187;">
+        SmartRoom AI · Same Room, Better Look · Analyze. Organize. Refresh.
+        </p>
+        """,
+        unsafe_allow_html=True
+    )
 
 
-# ---------------- ROOM IMAGE DATA ----------------
-
-rooms = [
-    ("Bedroom", "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=700"),
-    ("Living Room", "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700"),
-    ("Kitchen", "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=700"),
-    ("Study Room", "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=700"),
-    ("Dining Room", "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=700"),
-    ("Kids Room", "https://images.unsplash.com/photo-1617104678098-de229db51175?w=700"),
-    ("Office", "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=700"),
-    ("Bathroom", "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=700"),
-    ("Classroom", "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=700"),
-    ("Hotel Room", "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=700"),
-    ("Shop", "https://images.unsplash.com/photo-1604719312566-8912e9c8a213?w=700"),
-    ("Other", "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=700")
-]
+def open_image(uploaded_file):
+    image = Image.open(uploaded_file).convert("RGB")
+    return image
 
 
-# ---------------- AI IMAGE GENERATION ----------------
+def image_to_bytes(image):
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=90)
+    buffer.seek(0)
+    return buffer
 
-def generate_room_image(image, index):
+
+# =========================================================
+# AI IMAGE GENERATION
+# =========================================================
+
+def generate_room_image(original_image, index):
 
     try:
-        image_bytes = io.BytesIO()
-        image.save(image_bytes, format="JPEG", quality=90)
-        image_bytes.seek(0)
-
         worker_url = st.secrets["WORKER_URL"]
         app_secret = st.secrets["APP_SECRET"]
+
+        image_buffer = image_to_bytes(original_image)
+
+        files = {
+            "image": (
+                f"room_{index}.jpg",
+                image_buffer,
+                "image/jpeg"
+            )
+        }
 
         data = {
             "room_type": st.session_state.selected_room,
@@ -303,14 +325,6 @@ def generate_room_image(image, index):
             "instructions": st.session_state.instructions
         }
 
-        files = {
-            "image": (
-                f"room_{index}.jpg",
-                image_bytes,
-                "image/jpeg"
-            )
-        }
-
         response = requests.post(
             worker_url,
             headers={"x-app-key": app_secret},
@@ -319,56 +333,84 @@ def generate_room_image(image, index):
             timeout=180
         )
 
-        response.raise_for_status()
+        if response.status_code != 200:
+            return None, f"Worker error: {response.status_code} - {response.text[:300]}"
+
         result = response.json()
 
-        if not result.get("success") or not result.get("image"):
+        if not result.get("success"):
+            return None, result.get("error", "Image generation failed.")
+
+        image_data = result.get("image")
+
+        if not image_data:
             return None, "AI did not return an image."
 
-        generated = base64.b64decode(result["image"])
+        if isinstance(image_data, str):
+            if image_data.startswith("data:") and "," in image_data:
+                image_data = image_data.split(",", 1)[1]
 
-        return Image.open(
-            io.BytesIO(generated)
-        ).convert("RGB"), None
+            decoded = base64.b64decode(image_data)
+            generated = Image.open(io.BytesIO(decoded)).convert("RGB")
+
+        elif isinstance(image_data, list):
+            generated = Image.open(
+                io.BytesIO(bytes(image_data))
+            ).convert("RGB")
+
+        else:
+            generated = Image.open(
+                io.BytesIO(image_data)
+            ).convert("RGB")
+
+        return generated, None
 
     except Exception as e:
         return None, str(e)
 
 
-# =====================================================
-# PAGE 1 - HOME
-# =====================================================
+# =========================================================
+# HOME PAGE
+# =========================================================
 
 if st.session_state.page == "home":
 
     st.markdown("""
-    <div class="home-screen">
-        <div style="font-size:13px;letter-spacing:4px;margin-bottom:20px;">
-            SMART INTERIOR EXPERIENCE
+    <div class="hero">
+
+        <div class="hero-top">
+            <div class="hero-brand">SmartRoom AI</div>
+            <div class="hero-tagline">
+                ANALYZE · ORGANIZE · REFRESH
+            </div>
         </div>
+
+        <div class="section-label" style="color:#d5e0d4;">
+            YOUR PERSONAL ROOM DESIGN ASSISTANT
+        </div>
+
         <h1>Your Space.<br>Your Style.</h1>
+
         <p>
-            Transform your room with AI. Analyze your space,
-            organize your surroundings and explore beautiful
-            interior design ideas.
+        Transform your room with AI-powered room analysis,
+        smart organization and beautiful design ideas.
         </p>
+
     </div>
     """, unsafe_allow_html=True)
 
     st.write("")
 
-    _, center, _ = st.columns([1, 1, 1])
+    left, center, right = st.columns([1, 1, 1])
 
     with center:
-        if st.button("Start Designing →"):
+        if st.button("Start Designing  →", type="primary", use_container_width=True):
             go("modes")
 
-    footer()
 
-
-# =====================================================
-# PAGE 2 - MODE SELECTION
-# =====================================================
+# =========================================================
+# MODE SELECTION PAGE
+# =========================================================
 
 elif st.session_state.page == "modes":
 
@@ -376,56 +418,59 @@ elif st.session_state.page == "modes":
 
     page_heading(
         "How would you like to transform your space?",
-        "Choose an experience to get started."
+        "Choose the experience that matches your vision."
     )
 
-    modes = [
+    mode_data = [
         {
-            "id": "auto_clean",
-            "title": "Auto Clean",
-            "description": "Let AI identify clutter and create a cleaner version of your room.",
-            "image": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900"
+            "name": "Auto Clean",
+            "description": "Clean up the room while keeping its original look and layout.",
+            "image": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85",
+            "mode": "auto_clean"
         },
         {
-            "id": "custom_design",
-            "title": "Custom Design",
+            "name": "Custom Design",
             "description": "Choose your style, colours, lighting and design preferences.",
-            "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900"
+            "image": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=85",
+            "mode": "custom_design"
         },
         {
-            "id": "explore",
-            "title": "Explore Ideas",
-            "description": "Discover different interior styles and get inspiration.",
-            "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900"
+            "name": "Explore Ideas",
+            "description": "Explore different interior styles and get design inspiration.",
+            "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85",
+            "mode": "explore"
         }
     ]
 
     columns = st.columns(3)
 
-    for col, item in zip(columns, modes):
+    for i, item in enumerate(mode_data):
 
-        with col:
+        with columns[i]:
 
-            st.markdown(f"""
-            <div class="mode-card">
-                <img src="{item['image']}">
-                <div class="card-content">
-                    <h3>{item['title']}</h3>
+            st.image(item["image"], use_container_width=True)
+
+            st.markdown(
+                f"""
+                <div class="card">
+                    <h3>{item['name']}</h3>
                     <p>{item['description']}</p>
                 </div>
-            </div>
-            """, unsafe_allow_html=True)
+                """,
+                unsafe_allow_html=True
+            )
 
             if st.button(
-                "Select Mode →",
-                key="mode_" + item["id"]
+                "Explore Ideas →" if item["mode"] == "explore" else "Choose Mode →",
+                key=f"mode_{i}",
+                use_container_width=True
             ):
 
-                if item["id"] == "explore":
+                if item["mode"] == "explore":
                     go("explore")
 
                 else:
-                    st.session_state.mode = item["id"]
+                    st.session_state.mode = item["mode"]
                     go("rooms")
 
     st.write("")
@@ -436,9 +481,9 @@ elif st.session_state.page == "modes":
     footer()
 
 
-# =====================================================
-# PAGE 3 - ROOM SELECTION
-# =====================================================
+# =========================================================
+# ROOM SELECTION PAGE - TEXT ONLY, NO PICTURES
+# =========================================================
 
 elif st.session_state.page == "rooms":
 
@@ -449,34 +494,61 @@ elif st.session_state.page == "rooms":
         "Select the space you want to transform."
     )
 
+    rooms = [
+        "Bedroom",
+        "Living Room",
+        "Kitchen",
+        "Study Room",
+        "Dining Room",
+        "Kids Room",
+        "Office",
+        "Bathroom",
+        "Classroom",
+        "Hotel Room",
+        "Shop",
+        "Other"
+    ]
+
+    st.markdown(
+        "<p style='font-weight:600;color:#405b47;'>"
+        "SELECT ROOM TYPE</p>",
+        unsafe_allow_html=True
+    )
+
     columns = st.columns(4)
 
-    for i, (room, photo) in enumerate(rooms):
+    for i, room in enumerate(rooms):
 
         with columns[i % 4]:
 
-            selected_class = (
-                "selected-room"
-                if st.session_state.selected_room == room
-                else ""
-            )
+            selected = st.session_state.selected_room == room
 
-            st.markdown(f"""
-            <div class="room-card {selected_class}">
-                <img src="{photo}">
-                <div class="card-content">
-                    <h3>{room}</h3>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            if selected:
+                st.markdown(
+                    f"""
+                    <div class="room-card"
+                    style="border:2px solid #718d73;
+                    background:#edf2eb;">
+                    ✓ &nbsp; {room}
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+            else:
+                st.markdown(
+                    f"""
+                    <div class="room-card">
+                    {room}
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
-            label = (
-                "✓ Selected"
-                if st.session_state.selected_room == room
-                else "Select Room"
-            )
-
-            if st.button(label, key="room_" + room):
+            if st.button(
+                "Selected" if selected else "Choose",
+                key=f"room_{i}",
+                use_container_width=True
+            ):
                 st.session_state.selected_room = room
                 st.rerun()
 
@@ -484,19 +556,21 @@ elif st.session_state.page == "rooms":
 
         st.session_state.other_room = st.text_input(
             "Enter your room type",
-            value=st.session_state.other_room
+            value=st.session_state.other_room,
+            placeholder="For example: Studio, Library..."
         )
 
     st.write("")
 
-    left, right = st.columns(2)
+    back, space, next_col = st.columns([1, 2, 1])
 
-    with left:
-        if st.button("← Back to Modes"):
+    with back:
+        if st.button("← Back", use_container_width=True):
             go("modes")
 
-    with right:
-        if st.button("Continue →"):
+    with next_col:
+
+        if st.button("Continue →", type="primary", use_container_width=True):
 
             if st.session_state.selected_room == "Other":
 
@@ -504,9 +578,7 @@ elif st.session_state.page == "rooms":
                     st.warning("Please enter your room type.")
 
                 else:
-                    st.session_state.selected_room = (
-                        st.session_state.other_room.strip()
-                    )
+                    st.session_state.selected_room = st.session_state.other_room.strip()
                     go("upload")
 
             else:
@@ -515,27 +587,39 @@ elif st.session_state.page == "rooms":
     footer()
 
 
-# =====================================================
-# PAGE 4 - UPLOAD AND CUSTOM SETTINGS
-# =====================================================
+# =========================================================
+# UPLOAD AND CUSTOM DESIGN PAGE
+# =========================================================
 
 elif st.session_state.page == "upload":
 
     header()
 
     page_heading(
-        "Prepare Your Room",
-        f"Selected room: {st.session_state.selected_room}"
+        "Upload Your Room",
+        "Add a room photo or capture one using your camera."
     )
 
-    # Custom settings
+    st.markdown(
+        f"""
+        <div class="card">
+            <p class="section-label">SELECTED ROOM</p>
+            <h3>{st.session_state.selected_room}</h3>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.write("")
+
     if st.session_state.mode == "custom_design":
 
-        st.markdown("### Personalize Your Design")
+        st.markdown("### Customize Your Design")
+        st.caption("Choose the design preferences for your room.")
 
-        left, right = st.columns(2)
+        c1, c2 = st.columns(2)
 
-        with left:
+        with c1:
 
             st.session_state.custom_style = st.selectbox(
                 "Design Style",
@@ -547,21 +631,37 @@ elif st.session_state.page == "upload":
                     "Luxury",
                     "Cozy"
                 ],
-                index=0
+                index=[
+                    "Modern",
+                    "Minimalist",
+                    "Japandi",
+                    "Scandinavian",
+                    "Luxury",
+                    "Cozy"
+                ].index(st.session_state.custom_style)
             )
 
             st.session_state.custom_color = st.selectbox(
                 "Colour Theme",
                 [
-                    "Sage Green",
                     "Warm Beige",
+                    "Sage Green",
                     "White",
-                    "Pastel"
+                    "Pastel",
+                    "Earthy Tones",
+                    "Neutral"
                 ],
-                index=1
+                index=[
+                    "Warm Beige",
+                    "Sage Green",
+                    "White",
+                    "Pastel",
+                    "Earthy Tones",
+                    "Neutral"
+                ].index(st.session_state.custom_color)
             )
 
-        with right:
+        with c2:
 
             st.session_state.custom_lighting = st.selectbox(
                 "Lighting",
@@ -579,310 +679,289 @@ elif st.session_state.page == "upload":
             )
 
         st.session_state.instructions = st.text_area(
-            "Your Design Instructions",
+            "Your Instructions (Optional)",
             placeholder="Example: Make my bedroom cozy with soft lighting and beautiful decor."
         )
 
         st.divider()
 
-    # Upload cards
-    st.markdown("### Add Your Room Picture")
+    st.markdown("### Add Room Photo")
 
     upload_col, camera_col = st.columns(2)
 
     with upload_col:
 
-        st.markdown("""
-        <div class="section-box">
-            <h3>Upload a Picture</h3>
-            <p style="color:#778078;">
-                Choose a picture of your room from your device.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown("#### Upload Images")
 
         uploaded_files = st.file_uploader(
             "Choose room pictures",
             type=["jpg", "jpeg", "png"],
-            accept_multiple_files=True
+            accept_multiple_files=True,
+            key="room_uploader"
         )
 
     with camera_col:
 
-        st.markdown("""
-        <div class="section-box">
-            <h3>Use Your Camera</h3>
-            <p style="color:#778078;">
-                Capture a picture of your room directly.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown("#### Use Camera")
 
-        camera_file = st.camera_input("Take a room picture")
+        camera_file = st.camera_input(
+            "Capture your room",
+            key="room_camera"
+        )
+
+    images = []
 
     if uploaded_files:
 
-        st.session_state.uploaded_images = uploaded_files
+        for file in uploaded_files:
+            try:
+                images.append(open_image(file))
+            except Exception:
+                st.error(f"Could not read {file.name}")
 
     if camera_file:
 
-        st.session_state.uploaded_images = [camera_file]
+        try:
+            images.append(open_image(camera_file))
+        except Exception:
+            st.error("Could not read camera image.")
 
-    # Preview
-    if st.session_state.uploaded_images:
+    st.session_state.uploaded_images = images
 
-        st.markdown("### Picture Preview")
+    if images:
 
-        preview_columns = st.columns(3)
+        st.success(f"{len(images)} image(s) ready.")
 
-        for i, file in enumerate(st.session_state.uploaded_images):
+        preview_columns = st.columns(min(len(images), 3))
 
-            try:
-                image = Image.open(file).convert("RGB")
+        for i, image in enumerate(images):
 
-                with preview_columns[i % 3]:
-
-                    st.image(
-                        image,
-                        caption=f"Room Picture {i+1}",
-                        use_container_width=True
-                    )
-
-            except Exception:
-                st.warning("A selected image could not be opened.")
-
-    else:
-
-        st.info("No picture selected yet. Upload an image or use your camera.")
+            with preview_columns[i % len(preview_columns)]:
+                st.image(
+                    image,
+                    caption=f"Room Image {i + 1}",
+                    use_container_width=True
+                )
 
     st.write("")
 
-    left, right = st.columns(2)
+    back, space, next_col = st.columns([1, 2, 1])
 
-    with left:
+    with back:
 
-        if st.button("← Change Room"):
+        if st.button("← Back", use_container_width=True):
             go("rooms")
 
-    with right:
+    with next_col:
 
-        if st.button("Analyze My Room →"):
+        if st.button(
+            "Analyze My Room →",
+            type="primary",
+            use_container_width=True
+        ):
 
-            if not st.session_state.uploaded_images:
-
-                st.warning("Please upload or capture a picture first.")
+            if not images:
+                st.warning("Please upload or capture at least one room image.")
 
             else:
+                st.session_state.results = []
                 go("analysis")
 
     footer()
 
 
-# =====================================================
-# PAGE 5 - AI ANALYSIS
-# =====================================================
+# =========================================================
+# ANALYSIS PAGE
+# =========================================================
 
 elif st.session_state.page == "analysis":
 
     header()
 
     page_heading(
-        "AI Room Analysis",
-        "Your room is ready for intelligent analysis."
+        "Room Analysis",
+        "AI is analyzing your room and preparing its improvement preview."
     )
 
-    st.markdown("""
-    <div class="section-box">
-        <h3>What SmartRoom AI does</h3>
-        <p>01 · Analyze room condition using the trained AI model.</p>
-        <p>02 · Identify whether the room appears clean or messy.</p>
-        <p>03 · Generate an AI room image based on the selected mode.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    images = st.session_state.uploaded_images
 
-    st.write("")
+    if not images:
+        st.warning("No room images found.")
+        if st.button("Go Back"):
+            go("upload")
 
-    if st.button("Start AI Analysis"):
+    else:
 
-        st.session_state.results = []
+        if st.button("Start AI Analysis", type="primary"):
 
-        progress = st.progress(0)
-        status = st.empty()
+            st.session_state.results = []
 
-        total = len(st.session_state.uploaded_images)
+            progress = st.progress(0)
+            status = st.empty()
 
-        for i, file in enumerate(st.session_state.uploaded_images):
+            for i, original in enumerate(images):
 
-            status.write(
-                f"Analyzing room picture {i+1} of {total}..."
-            )
+                status.info(f"Analyzing image {i + 1} of {len(images)}...")
 
-            try:
+                condition = "Unable to classify"
+                confidence = None
 
-                original = Image.open(file).convert("RGB")
+                try:
+                    prediction = predict_room_condition(original)
 
-                prediction = predict_room_condition(original)
+                    if isinstance(prediction, (tuple, list)):
 
-                if isinstance(prediction, (tuple, list)):
+                        condition = str(prediction[0])
 
-                    condition = str(prediction[0])
+                        if len(prediction) > 1:
+                            confidence = float(prediction[1])
 
-                    confidence = (
-                        float(prediction[1])
-                        if len(prediction) > 1
-                        else None
-                    )
+                    else:
+                        condition = str(prediction)
 
-                else:
+                except Exception as e:
+                    condition = "Analysis unavailable"
 
-                    condition = str(prediction)
-                    confidence = None
+                status.info(f"Generating AI preview for image {i + 1}...")
 
-                status.write(
-                    f"Generating AI result for picture {i+1}..."
-                )
-
-                redesigned, error = generate_room_image(
-                    original,
-                    i
-                )
+                generated, error = generate_room_image(original, i)
 
                 st.session_state.results.append({
                     "original": original,
+                    "generated": generated,
                     "condition": condition,
                     "confidence": confidence,
-                    "redesigned": redesigned,
                     "error": error
                 })
 
-            except Exception as e:
+                progress.progress((i + 1) / len(images))
 
-                st.session_state.results.append({
-                    "original": None,
-                    "condition": "Unable to analyze",
-                    "confidence": None,
-                    "redesigned": None,
-                    "error": str(e)
-                })
+            status.success("Analysis process completed.")
+            st.session_state.page = "results"
+            st.rerun()
 
-            progress.progress((i + 1) / total)
+        st.write("")
 
-        status.success("Processing completed.")
-
-        go("results")
-
-    if st.button("← Back to Pictures"):
-        go("upload")
+        if st.button("← Back to Upload"):
+            go("upload")
 
     footer()
 
 
-# =====================================================
-# PAGE 6 - RESULTS
-# =====================================================
+# =========================================================
+# RESULTS PAGE
+# =========================================================
 
 elif st.session_state.page == "results":
 
     header()
 
     page_heading(
-        "Your Room Results",
-        "Review your AI room analysis and generated image."
+        "Your Room Transformation",
+        "Compare your original room with the AI-generated preview."
     )
 
-    if not st.session_state.results:
+    results = st.session_state.results
 
-        st.warning("No results found. Please analyze your room first.")
+    if not results:
 
-        if st.button("Go to Upload"):
+        st.warning("No results available. Please analyze your room first.")
+
+        if st.button("Start Again"):
             go("upload")
 
-    for i, result in enumerate(st.session_state.results):
+    else:
 
-        st.markdown(f"### Room Picture {i+1}")
+        for i, result in enumerate(results):
 
-        if result["original"] is not None:
+            st.markdown(f"### Room Image {i + 1}")
+
+            condition = result["condition"]
+            confidence = result["confidence"]
 
             st.markdown(
-                f'<div class="result-box"><b>Room Condition:</b> {result["condition"]}</div>',
+                f"""
+                <div class="card">
+                    <p class="section-label">AI ROOM ANALYSIS</p>
+                    <h3>{condition}</h3>
+                    <p>
+                    Model confidence:
+                    {f"{confidence:.1%}" if confidence is not None else "Not available"}
+                    </p>
+                </div>
+                """,
                 unsafe_allow_html=True
             )
 
-            if result["confidence"] is not None:
+            st.write("")
 
-                st.caption(
-                    f"Model score: {result['confidence']:.1%}"
+            before, after = st.columns(2)
+
+            with before:
+
+                st.markdown("#### Before")
+                st.image(
+                    result["original"],
+                    use_container_width=True
                 )
 
-            if result["redesigned"] is not None:
+            with after:
 
-                before, after = st.columns(2)
+                st.markdown("#### AI Preview")
 
-                with before:
-
-                    st.markdown("**Before**")
+                if result["generated"] is not None:
 
                     st.image(
-                        result["original"],
+                        result["generated"],
                         use_container_width=True
                     )
 
-                with after:
+                    download_buffer = image_to_bytes(
+                        result["generated"]
+                    )
 
-                    st.markdown("**AI Result**")
-
-                    st.image(
-                        result["redesigned"],
+                    st.download_button(
+                        "Download AI Room Image",
+                        data=download_buffer,
+                        file_name=f"SmartRoom_AI_Room_{i + 1}.jpg",
+                        mime="image/jpeg",
+                        key=f"download_{i}",
                         use_container_width=True
                     )
 
-                output = io.BytesIO()
+                else:
 
-                result["redesigned"].save(
-                    output,
-                    format="PNG"
-                )
+                    st.warning(
+                        "AI image generation was not successful."
+                    )
 
-                st.download_button(
-                    "Download AI Room Image",
-                    data=output.getvalue(),
-                    file_name=f"SmartRoom_AI_Result_{i+1}.png",
-                    mime="image/png",
-                    key=f"download_{i}"
-                )
+                    if result["error"]:
+                        st.caption(result["error"])
 
-            else:
+            st.divider()
 
-                st.warning(
-                    "AI image generation was unsuccessful. "
-                    "Room analysis is still available."
-                )
+    a, b = st.columns(2)
 
-                if result["error"]:
-                    st.caption(result["error"])
+    with a:
 
-        else:
+        if st.button("Try Another Room", use_container_width=True):
+            st.session_state.uploaded_images = []
+            st.session_state.results = []
+            go("rooms")
 
-            st.error(result["error"])
+    with b:
 
-        st.divider()
-
-    if st.button("Design Another Room"):
-
-        st.session_state.uploaded_images = []
-        st.session_state.results = []
-        st.session_state.selected_room = "Bedroom"
-        st.session_state.mode = "auto_clean"
-        st.session_state.other_room = ""
-
-        go("modes")
+        if st.button("Back to Home", use_container_width=True):
+            st.session_state.uploaded_images = []
+            st.session_state.results = []
+            go("home")
 
     footer()
 
 
-# =====================================================
-# PAGE 7 - EXPLORE IDEAS
-# =====================================================
+# =========================================================
+# EXPLORE IDEAS PAGE
+# =========================================================
 
 elif st.session_state.page == "explore":
 
@@ -890,40 +969,40 @@ elif st.session_state.page == "explore":
 
     page_heading(
         "Explore Design Ideas",
-        "Discover beautiful styles for your dream space."
+        "Discover different styles and find inspiration for your space."
     )
 
     ideas = [
-        (
-            "Modern",
-            "Clean lines and contemporary interiors.",
-            "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900"
-        ),
-        (
-            "Minimalist",
-            "Simple spaces with less visual clutter.",
-            "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900"
-        ),
-        (
-            "Japandi",
-            "A peaceful mix of Japanese and Scandinavian design.",
-            "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900"
-        ),
-        (
-            "Scandinavian",
-            "Natural light, wood and soft neutral tones.",
-            "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900"
-        ),
-        (
-            "Luxury",
-            "Elegant finishes and refined details.",
-            "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=900"
-        ),
-        (
-            "Cozy",
-            "Warm, comfortable and welcoming interiors.",
-            "https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?w=900"
-        )
+        {
+            "name": "Modern",
+            "description": "Clean lines, modern furniture and elegant details.",
+            "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+            "name": "Minimalist",
+            "description": "Simple spaces with a calm and uncluttered feel.",
+            "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+            "name": "Japandi",
+            "description": "A blend of natural textures and simple design.",
+            "image": "https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+            "name": "Scandinavian",
+            "description": "Bright spaces, natural materials and soft tones.",
+            "image": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+            "name": "Luxury",
+            "description": "Sophisticated details and a refined atmosphere.",
+            "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+            "name": "Cozy",
+            "description": "Warm lighting, comfortable furniture and soft colours.",
+            "image": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=85"
+        }
     ]
 
     columns = st.columns(3)
@@ -932,15 +1011,30 @@ elif st.session_state.page == "explore":
 
         with columns[i % 3]:
 
-            st.markdown(f"""
-            <div class="mode-card">
-                <img src="{idea[2]}">
-                <div class="card-content">
-                    <h3>{idea[0]}</h3>
-                    <p>{idea[1]}</p>
+            st.image(
+                idea["image"],
+                use_container_width=True
+            )
+
+            st.markdown(
+                f"""
+                <div class="card">
+                    <h3>{idea['name']}</h3>
+                    <p>{idea['description']}</p>
                 </div>
-            </div>
-            """, unsafe_allow_html=True)
+                """,
+                unsafe_allow_html=True
+            )
+
+            if st.button(
+                f"Try {idea['name']} Style",
+                key=f"idea_{i}",
+                use_container_width=True
+            ):
+
+                st.session_state.mode = "custom_design"
+                st.session_state.custom_style = idea["name"]
+                go("rooms")
 
     st.write("")
 
@@ -948,3 +1042,4 @@ elif st.session_state.page == "explore":
         go("modes")
 
     footer()
+
