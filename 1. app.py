@@ -1,4 +1,4 @@
-
+import textwrap
 import streamlit as st
 import requests
 import io
@@ -368,14 +368,13 @@ def generate_room_image(original_image, index):
     except Exception as e:
         return None, str(e)
 
-
 # =========================================================
 # HOME PAGE
 # =========================================================
 
 if st.session_state.page == "home":
 
-    st.markdown("""
+    hero_html = textwrap.dedent("""
     <div class="hero">
 
         <div class="hero-top">
@@ -397,14 +396,20 @@ if st.session_state.page == "home":
         </p>
 
     </div>
-    """, unsafe_allow_html=True)
+    """)
+
+    st.markdown(hero_html, unsafe_allow_html=True)
 
     st.write("")
 
     left, center, right = st.columns([1, 1, 1])
 
     with center:
-        if st.button("Start Designing  →", type="primary", use_container_width=True):
+        if st.button(
+            "Start Designing →",
+            type="primary",
+            use_container_width=True
+        ):
             go("modes")
 
 
