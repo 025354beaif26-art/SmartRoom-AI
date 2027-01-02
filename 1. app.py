@@ -368,15 +368,15 @@ def generate_room_image(original_image, index):
     except Exception as e:
         return None, str(e)
 
+
 # =========================================================
 # HOME PAGE
 # =========================================================
 
 if st.session_state.page == "home":
 
-    hero_html = textwrap.dedent("""
+    hero_html = """
     <div class="hero">
-
         <div class="hero-top">
             <div class="hero-brand">SmartRoom AI</div>
             <div class="hero-tagline">
@@ -391,14 +391,14 @@ if st.session_state.page == "home":
         <h1>Your Space.<br>Your Style.</h1>
 
         <p>
-        Transform your room with AI-powered room analysis,
-        smart organization and beautiful design ideas.
+            Transform your room with AI-powered room analysis,
+            smart organization and beautiful design ideas.
         </p>
-
     </div>
-    """)
+    """
 
-   st.html(hero_html)
+    st.html(hero_html)
+
     st.write("")
 
     left, center, right = st.columns([1, 1, 1])
@@ -417,6 +417,7 @@ if st.session_state.page == "home":
 # =========================================================
 
 elif st.session_state.page == "modes":
+
 
     header()
 
