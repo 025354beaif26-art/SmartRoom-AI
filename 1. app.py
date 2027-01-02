@@ -398,8 +398,7 @@ if st.session_state.page == "home":
     </div>
     """)
 
-    st.markdown(hero_html, unsafe_allow_html=True)
-
+   st.html(hero_html)
     st.write("")
 
     left, center, right = st.columns([1, 1, 1])
